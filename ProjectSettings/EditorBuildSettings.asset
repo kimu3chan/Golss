@@ -8,6 +8,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Kimsechan/Scenes/SkillSelectTest.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/UIScenes/UI/Die.unity
+    guid: 1f9e8b41fd8874a58a8c6952c6eb8f3b
+  - enabled: 1
+    path: Assets/UIScenes/UI/Main.unity
+    guid: 347f1647c35d94c9192a92b5278fd6d7
+  - enabled: 1
+    path: Assets/UIScenes/UI/Play.unity
+    guid: c955e02741ea51045828cd5cf1d842e9
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
