@@ -19683,7 +19683,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10ad4872901d346279a2fa11567b7eb6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyRebindUI
-  inputActions: {fileID: 0}
+  inputActions: {fileID: -944628639613478452, guid: ec3930d3250b0418ea0cf8a0521ceb07, type: 3}
 --- !u!4 &1599487055
 Transform:
   m_ObjectHideFlags: 0
