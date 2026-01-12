@@ -26,7 +26,7 @@ public class Skill_2 : Skill_Base
 
         if (boss == null)
         {
-            Debug.LogError("Skill_3: Boss 태그 없음");
+            Debug.LogError("Skill_2: Boss 태그 없음");
             return;
         }
 
@@ -38,13 +38,17 @@ public class Skill_2 : Skill_Base
 
     protected override void OnSkillStart()
     {
+        effect.transform.position = transform.position;
+        
+        Vector3 dir = transform.forward;
+        effect.transform.rotation = Quaternion.LookRotation(dir);
         effect.SetActive(true);
-        ps.Play();
+        ps.Play(); 
     }
 
     void OnParticleSystemStopped()
     {
-        effect.SetActive(false); // 이펙트 끄기
-        ResetCooldown();         // 스킬 다시 사용 가능
+        effect.SetActive(false);
+        ResetCooldown();
     }
 }

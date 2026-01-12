@@ -40,8 +40,10 @@ public class Skill_3 : Skill_Base
 
     protected override void OnSkillStart()
     {
+        effect.transform.position = transform.position;
         effect.SetActive(true);
         ps.Play();
+        
         
         DOTween.To(()=> effect.transform.position, x => effect.transform.position = x, target.position,3f)
             .SetEase(Ease.InQuint);

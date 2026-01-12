@@ -121,7 +121,7 @@ namespace StarterAssets
             Transform closestTarget = null;
             foreach (var col in enemies)
             {
-                if (col.CompareTag("Enemy"))
+                if (col.CompareTag("Boss"))
                 {
                     float dist = Vector3.Distance(transform.position, col.transform.position);
                     if (dist < closestDist) { closestDist = dist; closestTarget = col.transform; }

@@ -16,6 +16,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "UsingSkill",
+                    "type": "Button",
+                    "id": "df45b048-92b8-4c2a-be9e-f92c1d0ecd4e",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Select",
                     "type": "Button",
                     "id": "89008e43-8ca3-4ea7-8a90-066f332a6f05",
@@ -72,40 +81,23 @@
                 },
                 {
                     "name": "",
+                    "id": "3c9e23ab-1151-41d4-926a-07b36900a53e",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "UsingSkill",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "d186a825-6436-4f50-b4d3-0fe5f688fc8e",
                     "path": "<Keyboard>/r",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Select",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                }
-            ]
-        },
-        {
-            "name": "PlayerSkill",
-            "id": "a7e91c29-201d-4d12-9f11-461192a5968c",
-            "actions": [
-                {
-                    "name": "UsingSkill",
-                    "type": "Button",
-                    "id": "bc0e2b28-d803-4a99-96b3-b8048636b33e",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                }
-            ],
-            "bindings": [
-                {
-                    "name": "",
-                    "id": "590ae6c2-0b75-4da0-a2d9-cc56b8287f2c",
-                    "path": "<Mouse>/rightButton",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "UsingSkill",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

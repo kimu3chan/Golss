@@ -102,6 +102,15 @@ public partial class @Select_Skill_Action: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
+                    ""name"": ""UsingSkill"",
+                    ""type"": ""Button"",
+                    ""id"": ""df45b048-92b8-4c2a-be9e-f92c1d0ecd4e"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""Select"",
                     ""type"": ""Button"",
                     ""id"": ""89008e43-8ca3-4ea7-8a90-066f332a6f05"",
@@ -158,40 +167,23 @@ public partial class @Select_Skill_Action: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
+                    ""id"": ""3c9e23ab-1151-41d4-926a-07b36900a53e"",
+                    ""path"": ""<Mouse>/rightButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""UsingSkill"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""d186a825-6436-4f50-b4d3-0fe5f688fc8e"",
                     ""path"": ""<Keyboard>/r"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Select"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                }
-            ]
-        },
-        {
-            ""name"": ""PlayerSkill"",
-            ""id"": ""a7e91c29-201d-4d12-9f11-461192a5968c"",
-            ""actions"": [
-                {
-                    ""name"": ""UsingSkill"",
-                    ""type"": ""Button"",
-                    ""id"": ""bc0e2b28-d803-4a99-96b3-b8048636b33e"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false
-                }
-            ],
-            ""bindings"": [
-                {
-                    ""name"": """",
-                    ""id"": ""590ae6c2-0b75-4da0-a2d9-cc56b8287f2c"",
-                    ""path"": ""<Mouse>/rightButton"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""UsingSkill"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -203,16 +195,13 @@ public partial class @Select_Skill_Action: IInputActionCollection2, IDisposable
         // SelectSkill
         m_SelectSkill = asset.FindActionMap("SelectSkill", throwIfNotFound: true);
         m_SelectSkill_SkillSelect = m_SelectSkill.FindAction("SkillSelect", throwIfNotFound: true);
+        m_SelectSkill_UsingSkill = m_SelectSkill.FindAction("UsingSkill", throwIfNotFound: true);
         m_SelectSkill_Select = m_SelectSkill.FindAction("Select", throwIfNotFound: true);
-        // PlayerSkill
-        m_PlayerSkill = asset.FindActionMap("PlayerSkill", throwIfNotFound: true);
-        m_PlayerSkill_UsingSkill = m_PlayerSkill.FindAction("UsingSkill", throwIfNotFound: true);
     }
 
     ~@Select_Skill_Action()
     {
         UnityEngine.Debug.Assert(!m_SelectSkill.enabled, "This will cause a leak and performance issues, Select_Skill_Action.SelectSkill.Disable() has not been called.");
-        UnityEngine.Debug.Assert(!m_PlayerSkill.enabled, "This will cause a leak and performance issues, Select_Skill_Action.PlayerSkill.Disable() has not been called.");
     }
 
     /// <summary>
@@ -289,6 +278,7 @@ public partial class @Select_Skill_Action: IInputActionCollection2, IDisposable
     private readonly InputActionMap m_SelectSkill;
     private List<ISelectSkillActions> m_SelectSkillActionsCallbackInterfaces = new List<ISelectSkillActions>();
     private readonly InputAction m_SelectSkill_SkillSelect;
+    private readonly InputAction m_SelectSkill_UsingSkill;
     private readonly InputAction m_SelectSkill_Select;
     /// <summary>
     /// Provides access to input actions defined in input action map "SelectSkill".
@@ -305,6 +295,10 @@ public partial class @Select_Skill_Action: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "SelectSkill/SkillSelect".
         /// </summary>
         public InputAction @SkillSelect => m_Wrapper.m_SelectSkill_SkillSelect;
+        /// <summary>
+        /// Provides access to the underlying input action "SelectSkill/UsingSkill".
+        /// </summary>
+        public InputAction @UsingSkill => m_Wrapper.m_SelectSkill_UsingSkill;
         /// <summary>
         /// Provides access to the underlying input action "SelectSkill/Select".
         /// </summary>
@@ -338,6 +332,9 @@ public partial class @Select_Skill_Action: IInputActionCollection2, IDisposable
             @SkillSelect.started += instance.OnSkillSelect;
             @SkillSelect.performed += instance.OnSkillSelect;
             @SkillSelect.canceled += instance.OnSkillSelect;
+            @UsingSkill.started += instance.OnUsingSkill;
+            @UsingSkill.performed += instance.OnUsingSkill;
+            @UsingSkill.canceled += instance.OnUsingSkill;
             @Select.started += instance.OnSelect;
             @Select.performed += instance.OnSelect;
             @Select.canceled += instance.OnSelect;
@@ -355,6 +352,9 @@ public partial class @Select_Skill_Action: IInputActionCollection2, IDisposable
             @SkillSelect.started -= instance.OnSkillSelect;
             @SkillSelect.performed -= instance.OnSkillSelect;
             @SkillSelect.canceled -= instance.OnSkillSelect;
+            @UsingSkill.started -= instance.OnUsingSkill;
+            @UsingSkill.performed -= instance.OnUsingSkill;
+            @UsingSkill.canceled -= instance.OnUsingSkill;
             @Select.started -= instance.OnSelect;
             @Select.performed -= instance.OnSelect;
             @Select.canceled -= instance.OnSelect;
@@ -391,102 +391,6 @@ public partial class @Select_Skill_Action: IInputActionCollection2, IDisposable
     /// Provides a new <see cref="SelectSkillActions" /> instance referencing this action map.
     /// </summary>
     public SelectSkillActions @SelectSkill => new SelectSkillActions(this);
-
-    // PlayerSkill
-    private readonly InputActionMap m_PlayerSkill;
-    private List<IPlayerSkillActions> m_PlayerSkillActionsCallbackInterfaces = new List<IPlayerSkillActions>();
-    private readonly InputAction m_PlayerSkill_UsingSkill;
-    /// <summary>
-    /// Provides access to input actions defined in input action map "PlayerSkill".
-    /// </summary>
-    public struct PlayerSkillActions
-    {
-        private @Select_Skill_Action m_Wrapper;
-
-        /// <summary>
-        /// Construct a new instance of the input action map wrapper class.
-        /// </summary>
-        public PlayerSkillActions(@Select_Skill_Action wrapper) { m_Wrapper = wrapper; }
-        /// <summary>
-        /// Provides access to the underlying input action "PlayerSkill/UsingSkill".
-        /// </summary>
-        public InputAction @UsingSkill => m_Wrapper.m_PlayerSkill_UsingSkill;
-        /// <summary>
-        /// Provides access to the underlying input action map instance.
-        /// </summary>
-        public InputActionMap Get() { return m_Wrapper.m_PlayerSkill; }
-        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Enable()" />
-        public void Enable() { Get().Enable(); }
-        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Disable()" />
-        public void Disable() { Get().Disable(); }
-        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.enabled" />
-        public bool enabled => Get().enabled;
-        /// <summary>
-        /// Implicitly converts an <see ref="PlayerSkillActions" /> to an <see ref="InputActionMap" /> instance.
-        /// </summary>
-        public static implicit operator InputActionMap(PlayerSkillActions set) { return set.Get(); }
-        /// <summary>
-        /// Adds <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
-        /// </summary>
-        /// <param name="instance">Callback instance.</param>
-        /// <remarks>
-        /// If <paramref name="instance" /> is <c>null</c> or <paramref name="instance"/> have already been added this method does nothing.
-        /// </remarks>
-        /// <seealso cref="PlayerSkillActions" />
-        public void AddCallbacks(IPlayerSkillActions instance)
-        {
-            if (instance == null || m_Wrapper.m_PlayerSkillActionsCallbackInterfaces.Contains(instance)) return;
-            m_Wrapper.m_PlayerSkillActionsCallbackInterfaces.Add(instance);
-            @UsingSkill.started += instance.OnUsingSkill;
-            @UsingSkill.performed += instance.OnUsingSkill;
-            @UsingSkill.canceled += instance.OnUsingSkill;
-        }
-
-        /// <summary>
-        /// Removes <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
-        /// </summary>
-        /// <remarks>
-        /// Calling this method when <paramref name="instance" /> have not previously been registered has no side-effects.
-        /// </remarks>
-        /// <seealso cref="PlayerSkillActions" />
-        private void UnregisterCallbacks(IPlayerSkillActions instance)
-        {
-            @UsingSkill.started -= instance.OnUsingSkill;
-            @UsingSkill.performed -= instance.OnUsingSkill;
-            @UsingSkill.canceled -= instance.OnUsingSkill;
-        }
-
-        /// <summary>
-        /// Unregisters <param cref="instance" /> and unregisters all input action callbacks via <see cref="PlayerSkillActions.UnregisterCallbacks(IPlayerSkillActions)" />.
-        /// </summary>
-        /// <seealso cref="PlayerSkillActions.UnregisterCallbacks(IPlayerSkillActions)" />
-        public void RemoveCallbacks(IPlayerSkillActions instance)
-        {
-            if (m_Wrapper.m_PlayerSkillActionsCallbackInterfaces.Remove(instance))
-                UnregisterCallbacks(instance);
-        }
-
-        /// <summary>
-        /// Replaces all existing callback instances and previously registered input action callbacks associated with them with callbacks provided via <param cref="instance" />.
-        /// </summary>
-        /// <remarks>
-        /// If <paramref name="instance" /> is <c>null</c>, calling this method will only unregister all existing callbacks but not register any new callbacks.
-        /// </remarks>
-        /// <seealso cref="PlayerSkillActions.AddCallbacks(IPlayerSkillActions)" />
-        /// <seealso cref="PlayerSkillActions.RemoveCallbacks(IPlayerSkillActions)" />
-        /// <seealso cref="PlayerSkillActions.UnregisterCallbacks(IPlayerSkillActions)" />
-        public void SetCallbacks(IPlayerSkillActions instance)
-        {
-            foreach (var item in m_Wrapper.m_PlayerSkillActionsCallbackInterfaces)
-                UnregisterCallbacks(item);
-            m_Wrapper.m_PlayerSkillActionsCallbackInterfaces.Clear();
-            AddCallbacks(instance);
-        }
-    }
-    /// <summary>
-    /// Provides a new <see cref="PlayerSkillActions" /> instance referencing this action map.
-    /// </summary>
-    public PlayerSkillActions @PlayerSkill => new PlayerSkillActions(this);
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "SelectSkill" which allows adding and removing callbacks.
     /// </summary>
@@ -502,26 +406,18 @@ public partial class @Select_Skill_Action: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnSkillSelect(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "Select" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnSelect(InputAction.CallbackContext context);
-    }
-    /// <summary>
-    /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "PlayerSkill" which allows adding and removing callbacks.
-    /// </summary>
-    /// <seealso cref="PlayerSkillActions.AddCallbacks(IPlayerSkillActions)" />
-    /// <seealso cref="PlayerSkillActions.RemoveCallbacks(IPlayerSkillActions)" />
-    public interface IPlayerSkillActions
-    {
-        /// <summary>
         /// Method invoked when associated input action "UsingSkill" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnUsingSkill(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Select" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnSelect(InputAction.CallbackContext context);
     }
 }

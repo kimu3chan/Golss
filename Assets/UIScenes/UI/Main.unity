@@ -4248,7 +4248,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cecf01f43b554e218509d03c425176e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyBindButton
-  actionName: SelectSkill
+  actionName: Select
   keyText: {fileID: 1493699762}
 --- !u!1 &304156802
 GameObject:
@@ -5574,7 +5574,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cecf01f43b554e218509d03c425176e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyBindButton
-  actionName: Skill4
+  actionName: SkillSelect
   keyText: {fileID: 574284973}
 --- !u!1 &394891322
 GameObject:
@@ -5620,7 +5620,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cecf01f43b554e218509d03c425176e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyBindButton
-  actionName: Front
+  actionName: Move
   keyText: {fileID: 1826085673}
 --- !u!1 &404509875
 GameObject:
@@ -8880,7 +8880,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cecf01f43b554e218509d03c425176e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyBindButton
-  actionName: Skill1
+  actionName: SkillSelect
   keyText: {fileID: 550311348}
 --- !u!1 &583961478
 GameObject:
@@ -9897,7 +9897,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cecf01f43b554e218509d03c425176e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyBindButton
-  actionName: Back
+  actionName: Move
   keyText: {fileID: 964702327}
 --- !u!1 &679891006
 GameObject:
@@ -10643,7 +10643,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cecf01f43b554e218509d03c425176e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyBindButton
-  actionName: Skill3
+  actionName: SkillSelect
   keyText: {fileID: 1730575106}
 --- !u!1 &729312488
 GameObject:
@@ -10867,7 +10867,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cecf01f43b554e218509d03c425176e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyBindButton
-  actionName: Right
+  actionName: Move
   keyText: {fileID: 1307088271}
 --- !u!1 &742645963
 GameObject:
@@ -16171,7 +16171,6 @@ GameObject:
   - component: {fileID: 1296430524}
   - component: {fileID: 1296430523}
   - component: {fileID: 1296430522}
-  - component: {fileID: 1296430525}
   m_Layer: 5
   m_Name: Dropdown
   m_TagString: Untagged
@@ -16306,19 +16305,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1296430520}
   m_CullTransparentMesh: 1
---- !u!114 &1296430525
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1296430520}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b6461fc9034d74fdbac00d779134e902, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FPSManager
-  shadowIndex: 0
 --- !u!1 &1307088269
 GameObject:
   m_ObjectHideFlags: 0
@@ -19288,7 +19274,6 @@ GameObject:
   - component: {fileID: 1555189603}
   - component: {fileID: 1555189602}
   - component: {fileID: 1555189601}
-  - component: {fileID: 1555189604}
   m_Layer: 5
   m_Name: Dropdown
   m_TagString: Untagged
@@ -19423,19 +19408,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1555189599}
   m_CullTransparentMesh: 1
---- !u!114 &1555189604
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1555189599}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6b47225868d564a0a987b338531decdb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShadowManager
-  shadowIndex: 0
 --- !u!1 &1559212211
 GameObject:
   m_ObjectHideFlags: 0
@@ -19711,7 +19683,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10ad4872901d346279a2fa11567b7eb6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyRebindUI
-  inputActions: {fileID: -944628639613478452, guid: ec3930d3250b0418ea0cf8a0521ceb07, type: 3}
+  inputActions: {fileID: 0}
 --- !u!4 &1599487055
 Transform:
   m_ObjectHideFlags: 0
@@ -22538,7 +22510,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cecf01f43b554e218509d03c425176e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyBindButton
-  actionName: Left
+  actionName: Move
   keyText: {fileID: 1217979956}
 --- !u!1 &1822478246
 GameObject:
@@ -25313,7 +25285,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cecf01f43b554e218509d03c425176e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyBindButton
-  actionName: Skill2
+  actionName: SkillSelect
   keyText: {fileID: 528836392}
 --- !u!1 &2080279938
 GameObject:
@@ -26060,7 +26032,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cecf01f43b554e218509d03c425176e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyBindButton
-  actionName: Run
+  actionName: Sprint
   keyText: {fileID: 1190414399}
 --- !u!1 &2146073429
 GameObject:

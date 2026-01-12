@@ -37,6 +37,11 @@ public class Skill_Put : MonoBehaviour,
         Invoke(nameof(UnlockInput), 0.5f);
     }
 
+    public void OnUsingSkill(InputAction.CallbackContext context)
+    {
+        // 여기서 스킬사용을 하지않아서 구현하지 않음
+    }
+
     public void OnSelect(InputAction.CallbackContext context)
     {
         if (!skillSelect.onSelect)

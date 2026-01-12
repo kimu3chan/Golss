@@ -5,6 +5,7 @@ public abstract class Skill_Base : MonoBehaviour
 {
     [Header("Cooldown")]
     public float cooldownTime = 1f;
+    public float manaCost = 1f;
 
     [HideInInspector]public bool isCooldown;
 

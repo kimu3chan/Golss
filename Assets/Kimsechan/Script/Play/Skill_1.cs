@@ -38,6 +38,7 @@ public class Skill_1 : Skill_Base
 
     protected override void OnSkillStart()
     {
+        effect.transform.position = target.transform.position;
         effect.SetActive(true);
         ps.Play();
     }

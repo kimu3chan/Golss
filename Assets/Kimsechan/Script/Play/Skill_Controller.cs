@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class Skill_Controller : MonoBehaviour,
-    Select_Skill_Action.IPlayerSkillActions
+    Select_Skill_Action.ISelectSkillActions
 {
     [Header("Skill")]
     public Skill_Base[] skills;
@@ -24,9 +24,9 @@ public class Skill_Controller : MonoBehaviour,
     {
         // Input 생성
         input = new Select_Skill_Action();
-        input.PlayerSkill.AddCallbacks(this);
+        input.SelectSkill.AddCallbacks(this);   // ✅ 수정
 
-        // UI 자동 탐색 (Input보다 먼저 확보)
+        // UI 자동 탐색
         GameObject ui = GameObject.FindGameObjectWithTag("SelectUI");
         if (ui != null)
             put = ui.GetComponent<Skill_Put>();
@@ -39,71 +39,60 @@ public class Skill_Controller : MonoBehaviour,
         else
             Debug.LogError("CoolUI 태그 오브젝트 없음");
 
-        // 이펙트 초기 비활성화
         if (effect != null)
             effect.SetActive(false);
-        else
-            Debug.LogError("Skill_Controller: effect가 할당되지 않음");
     }
 
     void OnEnable()
     {
-        input.PlayerSkill.Enable();
+        input.SelectSkill.Enable();   // ✅ 수정
     }
 
     void OnDisable()
     {
-        input.PlayerSkill.Disable();
+        input.SelectSkill.Disable();  // ✅ 수정
     }
 
     #endregion
 
     #region Input Callback
 
+    /// <summary>
+    /// 마우스 우클릭 - 스킬 사용
+    /// </summary>
     public void OnUsingSkill(InputAction.CallbackContext context)
     {
-        if (!context.performed)
-            return;
-
-        // 필수 참조 체크
-        if (put == null || cooltimeUI == null)
-            return;
-
-        if (onSkill)
-            return;
+        if (!context.performed) return;
+        if (put == null || cooltimeUI == null) return;
+        if (onSkill) return;
 
         int index = put.skillnumber - 1;
-
-        if (index < 0 || index >= skills.Length)
-            return;
+        if (index < 0 || index >= skills.Length) return;
 
         Skill_Base skill = skills[index];
+        if (skill == null) return;
+        if (!skill.CanUse()) return;
+        if (PlayerManager.instance.Mana < skill.manaCost) return;
 
-        if (skill == null)
-            return;
-
-        if (!skill.CanUse())
-            return;
-
-        // 스킬 사용 시작
         onSkill = true;
+        PlayerManager.instance.Mana -= skill.manaCost;
 
-        // 이펙트 처리
         if (effect != null)
         {
-            effect.transform.position = transform.position;
+            effect.transform.position =
+                transform.position + new Vector3(0, -0.5f, 0);
             effect.SetActive(true);
         }
 
-        // 쿨타임 UI
         cooltimeUI.StartCoolTime(skill.cooldownTime);
-
-        // 스킬 실행
         skill.UsingSkill();
 
-        // 쿨타임 처리
         StartCoroutine(CoolRoutine(skill.cooldownTime));
     }
+
+    // ✅ 인터페이스 때문에 "존재만" 필요 (사용 안 함)
+    public void OnSkillSelect(InputAction.CallbackContext context) { }
+    public void OnSelect(InputAction.CallbackContext context) { }
 
     #endregion
 
@@ -123,9 +112,6 @@ public class Skill_Controller : MonoBehaviour,
 
     #region Utility
 
-    /// <summary>
-    /// 스킬 하나라도 사용 가능하면 true
-    /// </summary>
     public bool CanUsing()
     {
         for (int i = 0; i < skills.Length; i++)
