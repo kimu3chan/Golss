@@ -12201,6 +12201,7 @@ GameObject:
   - component: {fileID: 274152113}
   - component: {fileID: 274152112}
   - component: {fileID: 274152111}
+  - component: {fileID: 274152114}
   m_Layer: 5
   m_Name: Dropdown
   m_TagString: Untagged
@@ -12281,16 +12282,16 @@ MonoBehaviour:
   m_MultiSelect: 0
   m_Options:
     m_Options:
-    - m_Text: None
+    - m_Text: 
       m_Image: {fileID: 21300000, guid: f7f681cd213d9a7488500ce745f2d4f8, type: 3}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
-    - m_Text: High
+    - m_Text: 
       m_Image: {fileID: 21300000, guid: f7f681cd213d9a7488500ce745f2d4f8, type: 3}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
-    - m_Text: Medium
+    - m_Text: 
       m_Image: {fileID: 21300000, guid: f7f681cd213d9a7488500ce745f2d4f8, type: 3}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
-    - m_Text: Low
+    - m_Text: 
       m_Image: {fileID: 21300000, guid: f7f681cd213d9a7488500ce745f2d4f8, type: 3}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_OnValueChanged:
@@ -12335,6 +12336,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 274152109}
   m_CullTransparentMesh: 1
+--- !u!114 &274152114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 274152109}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6461fc9034d74fdbac00d779134e902, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FPSManager
 --- !u!4 &277633852 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3438365831925265476, guid: c847f36ff465f9d4687850c1982d3683, type: 3}
@@ -35883,6 +35896,7 @@ GameObject:
   - component: {fileID: 775230440}
   - component: {fileID: 775230439}
   - component: {fileID: 775230438}
+  - component: {fileID: 775230441}
   m_Layer: 5
   m_Name: Dropdown
   m_TagString: Untagged
@@ -35963,16 +35977,16 @@ MonoBehaviour:
   m_MultiSelect: 0
   m_Options:
     m_Options:
-    - m_Text: None
+    - m_Text: 
       m_Image: {fileID: 21300000, guid: f7f681cd213d9a7488500ce745f2d4f8, type: 3}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
-    - m_Text: High
+    - m_Text: 
       m_Image: {fileID: 21300000, guid: f7f681cd213d9a7488500ce745f2d4f8, type: 3}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
-    - m_Text: Medium
+    - m_Text: 
       m_Image: {fileID: 21300000, guid: f7f681cd213d9a7488500ce745f2d4f8, type: 3}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
-    - m_Text: Low
+    - m_Text: 
       m_Image: {fileID: 21300000, guid: f7f681cd213d9a7488500ce745f2d4f8, type: 3}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_OnValueChanged:
@@ -36017,6 +36031,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 775230436}
   m_CullTransparentMesh: 1
+--- !u!114 &775230441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 775230436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b47225868d564a0a987b338531decdb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShadowManager
+  shadowIndex: 0
 --- !u!1001 &777444848
 PrefabInstance:
   m_ObjectHideFlags: 0

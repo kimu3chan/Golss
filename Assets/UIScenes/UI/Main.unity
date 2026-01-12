@@ -11106,6 +11106,7 @@ MonoBehaviour:
   optionPanel_Setting: {fileID: 1499374991}
   warningPanel: {fileID: 1369654997}
   RecordPanel: {fileID: 242170198}
+  TutorialPanel: {fileID: 0}
 --- !u!1 &783877006
 GameObject:
   m_ObjectHideFlags: 0

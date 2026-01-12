@@ -12,6 +12,7 @@ public class UIManager : MonoBehaviour
     public GameObject optionPanel_Setting;
     public GameObject warningPanel;
     public GameObject RecordPanel;
+    public GameObject TutorialPanel;
 
     private bool waitingForEscConfirm = false; // ESC 2단계용 플래그
 
@@ -115,7 +116,8 @@ public class UIManager : MonoBehaviour
         if (optionPanel_Sound.activeSelf ||
             optionPanel_Key.activeSelf ||
             optionPanel_Setting.activeSelf||
-            RecordPanel.activeSelf)
+            RecordPanel.activeSelf ||
+            TutorialPanel.activeSelf)
         {
             CloseAllOptionPanels();
             waitingForEscConfirm = false;
@@ -130,6 +132,7 @@ public class UIManager : MonoBehaviour
         optionPanel_Setting.SetActive(false);
         RecordPanel.SetActive(false);
         startPanel.SetActive(true);
+        TutorialPanel.SetActive(false);
     }
 
     public void OpenRecord()
@@ -137,8 +140,8 @@ public class UIManager : MonoBehaviour
         RecordPanel.SetActive(true);
     }
 
-    public void CloseRecord()
+    public void OpenTutorial()
     {
-        RecordPanel.SetActive(false);
+        TutorialPanel.SetActive(true);
     }
 }

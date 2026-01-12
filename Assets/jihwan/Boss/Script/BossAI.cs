@@ -1,13 +1,17 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class BossAI : MonoBehaviour
 {
     public Transform player;
 
+    [Header("Skill Ranges")]
     public float rockRange = 10f;
     public float grabRange = 2f;
     public float shockwaveRange = 5f;
-    
+
+    [Header("Cooldowns")]
     public float rockCooldown = 4f;
     public float grabCooldown = 3f;
     public float shockwaveCooldown = 5f;
@@ -16,7 +20,17 @@ public class BossAI : MonoBehaviour
     private float grabTimer = 0f;
     private float shockwaveTimer = 0f;
 
+    [Header("HP / Stun")]
+    public float maxHp = 100f;
+    public float curHp = 100f;
+
+    public float maxStunGauge = 34f;  // ✔ 최대 스턴 게이지 수정
+    public float curStunGauge = 0f;
+    public float stunDuration = 3f;
+
     private bool isUsingSkill = false;
+    private bool isStunned = false;
+    private bool isDead = false;
 
     private Animator anim;
     private BossMove move;
@@ -32,11 +46,19 @@ public class BossAI : MonoBehaviour
 
     void Update()
     {
-        if (player == null) return;
+        if (isDead) return;
 
         rockTimer -= Time.deltaTime;
         grabTimer -= Time.deltaTime;
         shockwaveTimer -= Time.deltaTime;
+
+        if (isStunned)
+        {
+            move.StopMoving();
+            return;
+        }
+
+        if (player == null) return;
 
         float dist = Vector3.Distance(transform.position, player.position);
 
@@ -49,24 +71,21 @@ public class BossAI : MonoBehaviour
         move.StartMoving();
 
         // -------------------------
-        // 스킬 우선순위 + 범위 겹침 제거
+        // 우선순위 : Grab > Shockwave > Rock
         // -------------------------
 
-        // 1) Grab
         if (grabTimer <= 0f && dist <= grabRange)
         {
             UseGrab();
             return;
         }
 
-        // 2) Shockwave (Grab 범위 제외)
         if (shockwaveTimer <= 0f && dist > grabRange && dist <= shockwaveRange)
         {
             UseShockwave();
             return;
         }
 
-        // 3) Rock (Grab+Shockwave 범위 제외)
         if (rockTimer <= 0f && dist > shockwaveRange && dist <= rockRange)
         {
             UseRock();
@@ -74,61 +93,118 @@ public class BossAI : MonoBehaviour
         }
     }
 
-
-
     // -------------------------
-    // Grab Bool 방식
+    // 스킬 함수들
     // -------------------------
     void UseGrab()
     {
         isUsingSkill = true;
         grabTimer = grabCooldown;
-
         move.StopMoving();
-
-        anim.SetBool("GrabSkill", true); // Bool ON
-
-        Debug.Log("GrabSkill = TRUE");
+        anim.SetBool("GrabSkill", true);
     }
-    
+
     void UseShockwave()
     {
         isUsingSkill = true;
         shockwaveTimer = shockwaveCooldown;
-
         move.StopMoving();
-
-        anim.SetBool("ShockWaveSkill", true); // Bool ON
-        
-        Debug.Log("ShockwaveSkill = TRUE");
+        anim.SetBool("ShockWaveSkill", true);
     }
 
-    // -------------------------
-    // Rock Bool 방식
-    // -------------------------
     void UseRock()
     {
         isUsingSkill = true;
         rockTimer = rockCooldown;
-
         move.StopMoving();
-
-        anim.SetBool("RockSkill", true); // Bool ON
-
-        Debug.Log("RockSkill = TRUE");
+        anim.SetBool("RockSkill", true);
     }
 
-    // 애니메이션 이벤트에서 호출
     public void AE_SkillFinished()
     {
         isUsingSkill = false;
 
         anim.SetBool("GrabSkill", false);
         anim.SetBool("RockSkill", false);
-        anim.SetBool("ShockWaveSkill", false); // 추가
+        anim.SetBool("ShockWaveSkill", false);
 
         move.StartMoving();
+    }
 
-        Debug.Log("Skill finished → All bools OFF");
+    // -------------------------
+    // 체력 / 스턴 시스템
+    // -------------------------
+    public void TakeDamage(float dmg)
+    {
+        if (isDead || isStunned) return;
+
+        curHp -= dmg;
+
+        if (curHp <= 0)
+        {
+            Die();
+        }
+    }
+
+    public void TakeStun(float amount)
+    {
+        if (isDead || isStunned) return;
+
+        curStunGauge += amount;
+
+        // ✔ 스턴 조건: 스턴 게이지가 정확히 최대치와 같을 때만
+        if (curStunGauge == maxStunGauge)
+        {
+            StartStun();
+        }
+    }
+
+    void StartStun()
+    {
+        isStunned = true;
+        isUsingSkill = false;
+
+        anim.SetBool("GrabSkill", false);
+        anim.SetBool("RockSkill", false);
+        anim.SetBool("ShockWaveSkill", false);
+
+        move.StopMoving();
+
+        anim.SetTrigger("Stun");
+
+        curStunGauge = maxStunGauge;
+
+        Invoke("StartAwake", stunDuration);
+    }
+
+    void StartAwake()
+    {
+        anim.SetTrigger("StunEnd");
+    }
+
+    // ✔ 애니메이션 이벤트에서 스턴 종료
+    public void AE_StunEnd()
+    {
+        isStunned = false;
+        curStunGauge = 0f;   // 스턴 게이지 초기화
+        move.StartMoving();
+    }
+
+    // -------------------------
+    // Death
+    // -------------------------
+    void Die()
+    {
+        isDead = true;
+        isUsingSkill = false;
+        isStunned = false;
+
+        move.StopMoving();
+        anim.SetTrigger("Death");
+    }
+
+    public void AE_DeathEnd()
+    {
+        Destroy(gameObject);
     }
 }
