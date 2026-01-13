@@ -17,7 +17,9 @@ public class KeyBindButton : MonoBehaviour
     {
         if (KeyRebindUIManager.Instance.IsRebinding())
             return;
-        keyText.text = "Press key..."; KeyRebindUIManager.Instance.StartRebind(actionName);
+
+        keyText.text = "Press key...";
+        KeyRebindUIManager.Instance.StartRebind(actionName);
     }
 
     void UpdateTextFromAction()
@@ -25,7 +27,8 @@ public class KeyBindButton : MonoBehaviour
         var action = KeyRebindUIManager.Instance.InputActions.FindAction(actionName);
         if (action == null)
             return;
-        keyText.text = InputControlPath.ToHumanReadableString( action.bindings[0].effectivePath, InputControlPath.HumanReadableStringOptions.OmitDevice );
+
+        keyText.text = KeyRebindUIManager.Instance.GetReadableBinding(action);
     }
 
     public void UpdateText(string text)

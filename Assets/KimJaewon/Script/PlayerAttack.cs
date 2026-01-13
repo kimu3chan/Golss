@@ -4,89 +4,74 @@ using StarterAssets;
 
 public class PlayerAttack : MonoBehaviour
 {
-    [Header("무기 및 이펙트")]
-    [SerializeField] private Weapon playerWeapon;
-    [SerializeField] private GameObject combo_effect_1;
-    [SerializeField] private GameObject combo_effect_2;
-    [SerializeField] private GameObject combo_effect_3;
-
     [Header("공격 설정")]
-    public int maxComboCount = 3;
-    public float attackErgCost = 40f;
-    public float attackCooldown = 0.05f;
+    public int MaxComboCount = 3;
+    
+    // 🔥 인스펙터에서 이 값을 수정하면 공격 시 소모되는 기력이 바뀝니다.
+    [Range(0, 100)] // 슬라이더로 편하게 조절 가능하게 추가
+    public float AttackErgCost = 40f; 
+    
+    public Weapon myWeapon;            
 
-    [Header("상태")]
-    public bool IsAttacking; 
+    [Header("상태 확인")]
+    public bool isAttacking = false;
     public int comboIndex = 0;
 
     private Animator _anim;
-    private float _lastAttackTime;
-    private int _effectToPlay;
     private ThirdPersonController _controller;
+
+    public bool IsAttacking => isAttacking;
 
     void Awake()
     {
         _anim = GetComponent<Animator>();
         _controller = GetComponent<ThirdPersonController>();
-        DisableAllEffects();
-        if (playerWeapon == null) playerWeapon = GetComponentInChildren<Weapon>();
+        if (myWeapon != null) myWeapon.StopAttack();
     }
 
     void Update()
     {
-        if (IsAttacking) return;
-
-        if (_controller != null)
+        if (Mouse.current.leftButton.wasPressedThisFrame && !isAttacking)
         {
-            if (!_controller.Grounded || _controller.IsRolling) return;
-        }
-
-        if (Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            if (Time.time >= _lastAttackTime + attackCooldown)
+            if (_controller != null && _controller.Grounded)
             {
-                if (PlayerManager.instance != null && PlayerManager.instance.Erg >= attackErgCost)
+                // 🔥 인스펙터에서 설정한 AttackErgCost 만큼 있는지 체크
+                if (PlayerManager.instance != null && PlayerManager.instance.Erg >= AttackErgCost)
                 {
-                    StartAttack();
+                    Attack();
+                }
+                else
+                {
+                    Debug.Log($"기력이 부족합니다! 필요량: {AttackErgCost}");
                 }
             }
         }
     }
 
-    void StartAttack()
+    public void Attack()
     {
-        IsAttacking = true; 
-        _lastAttackTime = Time.time;
-        PlayerManager.instance.Erg -= attackErgCost;
+        isAttacking = true;
 
-        _effectToPlay = comboIndex;
-        _anim.SetInteger("AttackIndex", comboIndex);
-        _anim.SetTrigger("Attack");
+        // 🔥 인스펙터에 입력한 값을 그대로 사용합니다.
+        if (PlayerManager.instance != null)
+        {
+            PlayerManager.instance.Erg -= AttackErgCost; 
+        }
 
-        comboIndex = (comboIndex + 1) % maxComboCount;
+        if (_anim != null)
+        {
+            _anim.SetInteger("AttackIndex", comboIndex);
+            _anim.SetTrigger("Attack"); 
+        }
     }
 
-    public void OnAttackStart()
-    {
-        DisableAllEffects();
-        if (_effectToPlay == 0 && combo_effect_1) combo_effect_1.SetActive(true);
-        else if (_effectToPlay == 1 && combo_effect_2) combo_effect_2.SetActive(true);
-        else if (_effectToPlay == 2 && combo_effect_3) combo_effect_3.SetActive(true);
-
-        if (playerWeapon != null) playerWeapon.EnableWeapon();
-    }
+    public void OnAttackStart() => myWeapon?.StartAttack();
+    public void OnAttackEnd() => myWeapon?.StopAttack();
 
     public void EndAttack()
     {
-        DisableAllEffects();
-        if (playerWeapon != null) playerWeapon.DisableWeapon();
-        IsAttacking = false; 
-    }
-
-    private void DisableAllEffects()
-    {
-        if (combo_effect_1) combo_effect_1.SetActive(false);
-        if (combo_effect_2) combo_effect_2.SetActive(false);
-        if (combo_effect_3) combo_effect_3.SetActive(false);
+        isAttacking = false;
+        comboIndex = (comboIndex + 1) % MaxComboCount;
+        OnAttackEnd();
     }
 }

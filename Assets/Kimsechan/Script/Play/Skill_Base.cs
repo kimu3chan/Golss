@@ -3,38 +3,39 @@ using System.Collections;
 
 public abstract class Skill_Base : MonoBehaviour
 {
-    [Header("Skill Settings")]
-    public float skillDamage; 
+    [Header("Cooldown")]
     public float cooldownTime = 1f;
-    public float manaCost = 10f;
+    public float manaCost = 1f;
 
-    [HideInInspector] public bool isCooldown;
+    [HideInInspector]public bool isCooldown;
 
-    public bool CanUse() => !isCooldown;
+    public bool CanUse()
+    {
+        return !isCooldown;
+    }
 
     public virtual void UsingSkill()
     {
-        if (isCooldown) return;
+        if (isCooldown)
+            return;
+
         isCooldown = true;
         OnSkillStart();
         StartCoroutine(CooldownCoroutine());
     }
 
+    // 스킬 시작 시 실행 (이펙트, 데미지 등)
     protected abstract void OnSkillStart();
-
-    // 대미지 적용 및 로그 출력 공용 함수
-    protected void ApplyDamage(BossAI boss, float damage)
-    {
-        if (boss != null)
-        {
-            boss.TakeDamage(damage);
-            Debug.Log($"<color=cyan>[{gameObject.name}]</color> Boss에게 {damage} 대미지!");
-        }
-    }
 
     IEnumerator CooldownCoroutine()
     {
         yield return new WaitForSeconds(cooldownTime);
+        ResetCooldown();
+    }
+
+    protected void ResetCooldown()
+    {
         isCooldown = false;
+        Debug.Log("Cooldown End");
     }
 }

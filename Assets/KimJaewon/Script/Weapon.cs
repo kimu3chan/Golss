@@ -3,50 +3,49 @@ using System.Collections.Generic;
 
 public class Weapon : MonoBehaviour
 {
-    [SerializeField] private float damage = 10f;
-    [SerializeField] private float manaRestoreAmount = 10f; 
-
-    private Collider _col;
-    private HashSet<GameObject> hitTargets = new HashSet<GameObject>();
+    private Collider _weaponCollider;
+    private List<GameObject> _alreadyHitEnemies = new List<GameObject>();
 
     void Awake()
     {
-        _col = GetComponent<Collider>();
-        if (_col != null) _col.isTrigger = true; 
-        _col.enabled = false;
+        _weaponCollider = GetComponent<Collider>();
+        StopAttack(); 
     }
 
-    public void EnableWeapon() 
+    public void StartAttack()
     {
-        hitTargets.Clear();
-        if (_col != null) _col.isTrigger = true;
-        if (_col != null) _col.enabled = true;
-    }
-
-    public void DisableWeapon()
-    {
-        if (_col != null) _col.enabled = false;
-    }
-
-    void OnTriggerEnter(Collider other)
-    {
-        if (!other.CompareTag("Boss")) return;
-        if (hitTargets.Contains(other.gameObject)) return;
-
-        hitTargets.Add(other.gameObject);
-        
-        // 1. 마나 회복
-        if (PlayerManager.instance != null)
+        _alreadyHitEnemies.Clear(); // 새로운 공격 시 명단 초기화
+        if (_weaponCollider != null)
         {
-            PlayerManager.instance.Mana += manaRestoreAmount; 
+            Debug.Log("Collider On");
+            _weaponCollider.enabled = true;
         }
+    }
 
-        // 2. 보스 대미지 전달 및 콘솔 출력
-        BossAI boss = other.GetComponent<BossAI>();
-        if (boss != null)
+    public void StopAttack()
+    {
+        if (_weaponCollider != null)
         {
-            boss.TakeDamage(damage);
-            Debug.Log($"<color=yellow>[기본공격]</color> Boss에게 {damage} 대미지! (마나 {manaRestoreAmount} 회복)");
+            Debug.Log("Collider Off");
+            _weaponCollider.enabled = false;
+        }
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Enemy"))
+        {
+            // 1회 공격당 1번만 타격하도록 리스트 체크
+            if (_alreadyHitEnemies.Contains(other.gameObject)) return;
+            _alreadyHitEnemies.Add(other.gameObject);
+
+            // 타격 성공 시 PlayerManager의 마나 15 증가
+            if (PlayerManager.instance != null)
+            {
+                PlayerManager.instance.Mana += 15f;
+            }
+
+            Debug.Log("타격 성공");
         }
     }
 }
