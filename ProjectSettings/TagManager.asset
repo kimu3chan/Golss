@@ -7,6 +7,12 @@ TagManager:
   - Boss
   - SelectUI
   - CoolUI
+  - Mana
+  - Hp
+  - Erg
+  - FxTemporaire
+  - CinemachineTarget
+  - Enemy
   layers:
   - Default
   - TransparentFX
