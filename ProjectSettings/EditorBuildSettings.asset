@@ -17,9 +17,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/UIScenes/UI/Play.unity
     guid: c955e02741ea51045828cd5cf1d842e9
-  - enabled: 1
-    path: Assets/UIScenes/UI/Tutorial.unity
-    guid: d5203da42571c4285bbc80d2a7640371
   m_configObjects:
-    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 4419d82f33d36e848b3ed5af4c8da37e, type: 3}
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: f84cf2f262cd147338ddd8a6a3e2a3e4, type: 3}
   m_UseUCBPForAssetBundles: 0

@@ -12,7 +12,6 @@ TagManager:
   - Erg
   - FxTemporaire
   - CinemachineTarget
-  - Enemy
   layers:
   - Default
   - TransparentFX
@@ -20,8 +19,8 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
+  - Boss
+  - Player
   - 
   - 
   - 
