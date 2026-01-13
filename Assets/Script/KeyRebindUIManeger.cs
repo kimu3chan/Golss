@@ -38,30 +38,15 @@ public class KeyRebindUIManager : MonoBehaviour
         return rebindingOperation != null;
     }
 
-    // 🔹 실제 리바인딩 가능한 바인딩 인덱스 찾기
-    int GetRebindableBindingIndex(InputAction action)
-    {
-        for (int i = 0; i < action.bindings.Count; i++)
-        {
-            if (action.bindings[i].isComposite) continue;
-            if (action.bindings[i].isPartOfComposite) continue;
-            return i;
-        }
-        return -1;
-    }
-
     public void StartRebind(string actionName)
     {
         var action = inputActions.FindAction(actionName);
         if (action == null) return;
 
-        int bindingIndex = GetRebindableBindingIndex(action);
-        if (bindingIndex == -1) return;
-
         action.Disable();
 
         rebindingOperation = action
-            .PerformInteractiveRebinding(bindingIndex)
+            .PerformInteractiveRebinding()
             .OnComplete(op =>
             {
                 action.Enable();
@@ -80,10 +65,7 @@ public class KeyRebindUIManager : MonoBehaviour
         var targetAction = inputActions.FindAction(changedAction);
         if (targetAction == null) return;
 
-        int targetIndex = GetRebindableBindingIndex(targetAction);
-        if (targetIndex == -1) return;
-
-        string newPath = targetAction.bindings[targetIndex].effectivePath;
+        string newPath = targetAction.bindings[0].effectivePath;
 
         foreach (var map in inputActions.actionMaps)
         {
@@ -113,13 +95,11 @@ public class KeyRebindUIManager : MonoBehaviour
         }
     }
 
-    // 🔹 UI에 표시할 키 문자열
-    public string GetReadableBinding(InputAction action)
+    string GetReadableBinding(InputAction action)
     {
-        int index = GetRebindableBindingIndex(action);
-        if (index == -1) return "None";
+        if (action.bindings.Count == 0) return "None";
 
-        string path = action.bindings[index].effectivePath;
+        string path = action.bindings[0].effectivePath;
         if (string.IsNullOrEmpty(path)) return "None";
 
         if (path.Contains("leftButton")) return "LMB";
@@ -138,9 +118,8 @@ public class KeyRebindUIManager : MonoBehaviour
         {
             foreach (var action in map.actions)
             {
-                int index = GetRebindableBindingIndex(action);
-                if (index == -1) return true;
-                if (string.IsNullOrEmpty(action.bindings[index].effectivePath)) return true;
+                if (action.bindings.Count == 0) return true;
+                if (string.IsNullOrEmpty(action.bindings[0].effectivePath)) return true;
             }
         }
         return false;

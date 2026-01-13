@@ -7,35 +7,53 @@ public class FPSManager : MonoBehaviour
     TMP_Dropdown options;
     List<string> optionList = new List<string>();
 
-    void OnEnable()
+    private QualitySettings qualitySettings;
+    
+    [HideInInspector] public int shadowIndex = 0;
+    void Start()
     {
-        if (options == null)
-            options = GetComponent<TMP_Dropdown>();
+        options = GetComponent<TMP_Dropdown>();
 
         options.ClearOptions();
-        optionList = new List<string> { "None", "32", "64", "128", "144" };
+        optionList.Add("None");
+        optionList.Add("32");
+        optionList.Add("64");
+        optionList.Add("128");
+        optionList.Add("144");
         options.AddOptions(optionList);
 
-        // ⚡ SettingData 값으로 초기화
-        options.value = SettingData.Instance.fpsIndex;
+        options.value = shadowIndex;
         options.RefreshShownValue();
 
-        options.onValueChanged.RemoveAllListeners();
-        options.onValueChanged.AddListener(OnFPSChanged);
+        options.onValueChanged.AddListener(OnShadowChanged);
+
+        OnShadowChanged(shadowIndex);
     }
 
-    void OnFPSChanged(int index)
+    void OnShadowChanged(int index)
     {
-        // ⚡ FPS만 SettingData에 저장
-        SettingData.Instance.fpsIndex = index;
+        shadowIndex = index;
 
         switch (index)
         {
-            case 0: Application.targetFrameRate = -1; break;
-            case 1: Application.targetFrameRate = 31; break;
-            case 2: Application.targetFrameRate = 63; break;
-            case 3: Application.targetFrameRate = 127; break;
-            case 4: Application.targetFrameRate = 143; break;
+            case 0:
+                Application.targetFrameRate = -1;
+                break;
+
+            case 1:
+                Application.targetFrameRate = 31;
+                break;
+
+            case 2:
+                Application.targetFrameRate = 63;
+                break;
+
+            case 3:
+                Application.targetFrameRate = 127;
+                break;
+            case 4:
+                Application.targetFrameRate = 143;
+                break;
         }
     }
 }

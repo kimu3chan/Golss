@@ -1,40 +1,58 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 public class ShadowManager : MonoBehaviour
 {
     TMP_Dropdown options;
     List<string> optionList = new List<string>();
 
-    void OnEnable()
+    private QualitySettings qualitySettings;
+    
+    [HideInInspector] public int shadowIndex = 0;
+    void Start()
     {
-        if (options == null)
-            options = GetComponent<TMP_Dropdown>();
+        options = GetComponent<TMP_Dropdown>();
 
         options.ClearOptions();
-        optionList = new List<string> { "High", "Medium", "Low", "None" };
+        optionList.Add("High");
+        optionList.Add("Medium");
+        optionList.Add("Low");
+        optionList.Add("None");
         options.AddOptions(optionList);
 
-        // ⚡ SettingData 값으로 초기화
-        options.value = SettingData.Instance.shadowIndex;
+        options.value = shadowIndex + 1;
         options.RefreshShownValue();
 
-        options.onValueChanged.RemoveAllListeners();
         options.onValueChanged.AddListener(OnShadowChanged);
+
+        OnShadowChanged(shadowIndex);
     }
 
     void OnShadowChanged(int index)
     {
-        // ⚡ Shadow만 SettingData에 저장
-        SettingData.Instance.shadowIndex = index;
+        shadowIndex = index;
 
         switch (index)
         {
-            case 0: QualitySettings.SetQualityLevel(3); break;
-            case 1: QualitySettings.SetQualityLevel(2); break;
-            case 2: QualitySettings.SetQualityLevel(1); break;
-            case 3: QualitySettings.SetQualityLevel(0); break;
+            case 0: // High
+                QualitySettings.SetQualityLevel(3);
+                break;
+
+            case 1: // Medium
+                QualitySettings.SetQualityLevel(2);
+                break;
+
+            case 2: // Low
+                QualitySettings.SetQualityLevel(1);
+                break;
+
+            case 3: // None
+                QualitySettings.SetQualityLevel(0);
+                break;
         }
     }
+
 }

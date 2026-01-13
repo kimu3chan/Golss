@@ -7,6 +7,24 @@
             "id": "df31723e-e158-4df8-9438-d349ad95f145",
             "actions": [
                 {
+                    "name": "StrongAttack",
+                    "type": "Button",
+                    "id": "4a23cab1-ad21-4f09-aece-bad9e4d88733",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Parrying",
+                    "type": "Button",
+                    "id": "9ab41e02-5f5f-4292-b1b5-ff048094c5e8",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "NormalAttack",
                     "type": "Button",
                     "id": "6e6cc23a-ca5e-46b8-916a-790dd2b2593d",
@@ -134,6 +152,28 @@
                 }
             ],
             "bindings": [
+                {
+                    "name": "",
+                    "id": "05762ddf-9468-4e26-99f6-b504ed2f40c7",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "StrongAttack",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2115ea61-80f6-4060-86f7-33f2bb934aa8",
+                    "path": "<Keyboard>/f",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Parrying",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
                 {
                     "name": "",
                     "id": "ef6644b5-d188-4de4-b940-11682ecb6f22",

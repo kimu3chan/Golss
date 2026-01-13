@@ -67,7 +67,7 @@ public class PlayerManager : MonoBehaviour
     IEnumerator LoadDeathSceneAfterDelay(float delay)
     {
         yield return new WaitForSeconds(delay);
-        SceneManager.LoadScene("Test_Die"); 
+        SceneManager.LoadScene("Die"); 
     }
 
     // 스태미나(Erg) 자동 회복 로직

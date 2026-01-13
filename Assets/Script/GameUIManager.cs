@@ -15,16 +15,19 @@ public class GameUIManager : MonoBehaviour
     public GameObject HomePausePanel;
 
     private bool isPaused;
-    private bool waitingForEscConfirm = false;
+    private bool waitingForEscConfirm = false; // ESC 2단계 플래그
 
     void Update()
     {
-        if (!Keyboard.current.escapeKey.wasPressedThisFrame) return;
+        if (!Keyboard.current.escapeKey.wasPressedThisFrame)
+            return;
+
         HandleEscape();
     }
 
     void HandleEscape()
     {
+        // 1️⃣ 경고창이 열려 있으면 ESC → 닫기
         if (WarningPopupController.Instance.IsOpen())
         {
             WarningPopupController.Instance.Hide();
@@ -32,41 +35,38 @@ public class GameUIManager : MonoBehaviour
             return;
         }
 
-        if ((optionPanel_Key.activeSelf || optionPanel_Setting.activeSelf || optionPanel_Sound.activeSelf)
-            && KeyRebindUIManager.Instance.HasNoneBinding())
+        // 2️⃣ Key 패널 + None 상태 → ESC 2단계
+        if ((optionPanel_Key.activeSelf || optionPanel_Setting || optionPanel_Sound) && KeyRebindUIManager.Instance.HasNoneBinding())
         {
             if (!waitingForEscConfirm)
             {
-                WarningPopupController.Instance.Show();
+                WarningPopupController.Instance.Show(); // 첫 번째 ESC
                 waitingForEscConfirm = true;
                 return;
             }
             else
             {
-                CloseAllOptionPanels();
+                CloseAllOptionPanels(); // 두 번째 ESC → 옵션 패널 닫기
                 waitingForEscConfirm = false;
-                pausePanel.SetActive(true);
+                pausePanel.SetActive(true); // 다시 일시정지 패널 켜기
                 isPaused = true;
-                PauseTime();
                 return;
             }
         }
 
+        // 3️⃣ 옵션 패널 열려 있으면 그냥 닫기
         if (optionPanel_Sound.activeSelf || optionPanel_Key.activeSelf || optionPanel_Setting.activeSelf)
         {
             CloseAllOptionPanels();
             waitingForEscConfirm = false;
             pausePanel.SetActive(true);
             isPaused = true;
-            PauseTime();
             return;
         }
 
-        // Pause 토글
+        // 4️⃣ 옵션 패널 안 열려 있으면 pausePanel 토글
         isPaused = !isPaused;
         pausePanel.SetActive(isPaused);
-        if (isPaused) PauseTime();
-        else ResumeTime();
     }
 
     void CloseAllOptionPanels()
@@ -76,15 +76,17 @@ public class GameUIManager : MonoBehaviour
         optionPanel_Setting.SetActive(false);
     }
 
-    void PauseTime() => Time.timeScale = 0f;
-    void ResumeTime() => Time.timeScale = 1f;
+    /* ================= Pause 버튼 기능 ================= */
+    public void ContinueGame()
+    {
+        isPaused = false;
+        pausePanel.SetActive(false);
+    }
 
-    /* ================= 옵션 패널 열기 ================= */
     public void OpenOption()
     {
         OpenSoundPanel();
         pausePanel.SetActive(false);
-        PauseTime();
     }
 
     public void OpenSoundPanel()
@@ -92,7 +94,6 @@ public class GameUIManager : MonoBehaviour
         optionPanel_Sound.SetActive(true);
         optionPanel_Key.SetActive(false);
         optionPanel_Setting.SetActive(false);
-        PauseTime();
     }
 
     public void OpenKeyPanel()
@@ -100,7 +101,6 @@ public class GameUIManager : MonoBehaviour
         optionPanel_Key.SetActive(true);
         optionPanel_Sound.SetActive(false);
         optionPanel_Setting.SetActive(false);
-        PauseTime();
     }
 
     public void OpenSettingPanel()
@@ -108,16 +108,13 @@ public class GameUIManager : MonoBehaviour
         optionPanel_Setting.SetActive(true);
         optionPanel_Sound.SetActive(false);
         optionPanel_Key.SetActive(false);
-        PauseTime();
-
-        // ⚡ 드롭다운 초기화 제거
-        // FPSManager/ShadowManager OnEnable에서 SettingData 값을 읽어서 표시
     }
 
-    /* ================= 홈 / 종료 / Replay ================= */
+    /* ================= Home / Exit ================= */
     public void GoHome()
     {
-        ResumeTime();
+        isPaused = false;
+        Time.timeScale = 1f;
         SceneManager.LoadScene("Main");
     }
 
@@ -128,7 +125,6 @@ public class GameUIManager : MonoBehaviour
 
     public void ExitYes()
     {
-        ResumeTime();
         EditorApplication.isPlaying = false;
         Application.Quit();
     }
@@ -145,20 +141,11 @@ public class GameUIManager : MonoBehaviour
 
     public void HomeYes()
     {
-        ResumeTime();
         SceneManager.LoadScene("Main");
     }
 
     public void HomeNo()
     {
         HomePausePanel.SetActive(false);
-    }
-
-    public void ReplayGame()
-    {
-        ResumeTime();
-        isPaused = false;          // ⚡ 중요: isPaused 동기화
-        pausePanel.SetActive(false);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }
