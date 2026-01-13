@@ -65,14 +65,21 @@ ModelImporter:
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.4108492
+      - time: 0.3399833
+        functionName: SpawnSlashEffect
+        data: 
+        objectReferenceParameter: {instanceID: 0}
+        floatParameter: 0
+        intParameter: 0
+        messageOptions: 0
+      - time: 0.3528782
         functionName: OnAttackEnd
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.8321434
+      - time: 0.8582304
         functionName: IncreaseComboIndex
         data: 
         objectReferenceParameter: {instanceID: 0}
