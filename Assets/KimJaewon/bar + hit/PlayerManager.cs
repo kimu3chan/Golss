@@ -14,6 +14,8 @@ public class PlayerManager : MonoBehaviour
     public bool isDead = false;
     public float currentHp, currentErg, currentMana;
 
+    [Header("죽은 다음 씬")] public string die;
+
     private Animator _animator;
     private bar hpbar, manabar, ergbar;
     private Coroutine ergReloadCoroutine;
@@ -67,7 +69,7 @@ public class PlayerManager : MonoBehaviour
     IEnumerator LoadDeathSceneAfterDelay(float delay)
     {
         yield return new WaitForSeconds(delay);
-        SceneManager.LoadScene("Die"); 
+        SceneManager.LoadScene(die); 
     }
 
     // 스태미나(Erg) 자동 회복 로직
