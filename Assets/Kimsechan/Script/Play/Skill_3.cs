@@ -1,5 +1,6 @@
-using DG.Tweening;
 using UnityEngine;
+using System.Collections;
+using DG.Tweening;
 
 public class Skill_3 : Skill_Base
 {
@@ -9,44 +10,27 @@ public class Skill_3 : Skill_Base
 
     void Awake()
     {
-        if (effect == null)
-        {
-            Debug.LogError("Skill_3: effect 없음");
-            return;
-        }
-
-        ps = effect.GetComponent<ParticleSystem>();
-
-        if (ps == null)
-        {
-            Debug.LogError("Skill_3: ParticleSystem 없음");
-            return;
-        }
-        
+        skillDamage = 40f; // ✅ 대미지 40 설정
+        if (effect != null) ps = effect.GetComponent<ParticleSystem>();
         GameObject boss = GameObject.FindGameObjectWithTag("Boss");
-
-        if (boss == null)
-        {
-            Debug.LogError("Skill_3: Boss 태그 없음");
-            return;
-        }
-
-        target = boss.transform;
-
-
-        // 시작할 때 무조건 꺼둠
-        effect.SetActive(false);
+        if (boss != null) target = boss.transform;
+        if (effect != null) effect.SetActive(false);
     }
 
     protected override void OnSkillStart()
     {
+        if (target == null) return;
+
         effect.transform.position = transform.position;
         effect.SetActive(true);
-        ps.Play();
+        if (ps != null) ps.Play();
         
-        
-        DOTween.To(()=> effect.transform.position, x => effect.transform.position = x, target.position,3f)
-            .SetEase(Ease.InQuint);
+        effect.transform.DOMove(target.position, 1.5f)
+            .SetEase(Ease.InQuint)
+            .OnComplete(() => {
+                var bossScript = target.GetComponent<BossAI>();
+                ApplyDamage(bossScript, skillDamage); // ✅ 도착 시 대미지 및 로그 출력
+                effect.SetActive(false);
+            });
     }
 }
-
