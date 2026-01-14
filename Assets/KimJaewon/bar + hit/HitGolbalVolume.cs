@@ -20,14 +20,28 @@ public class HitGolbalVolume : MonoBehaviour
 
     private void Start()
     {
+        if (volume == null)
+        {
+            Debug.LogError("HitGolbalVolume : Volume이 할당되지 않음");
+            return;
+        }
+
+        if (volume.profile == null)
+        {
+            Debug.LogError("HitGolbalVolume : Volume Profile이 없음");
+            return;
+        }
+
         if (!volume.profile.TryGet(out vignette))
         {
+            Debug.LogError("HitGolbalVolume : Vignette가 Profile에 없음");
             return;
         }
 
         originalVignetteColor = vignette.color.value;
         originalIntensity = vignette.intensity.value;
     }
+
 
     public void OnHitGolbalVolume()
     {

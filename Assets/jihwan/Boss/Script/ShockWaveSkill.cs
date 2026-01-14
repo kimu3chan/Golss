@@ -1,49 +1,70 @@
 using UnityEngine;
-using System.Collections;
 
 public class ShockWaveSkill : MonoBehaviour
 {
-    [Header("Shockwave Settings")]
-    public GameObject shockwavePrefab;  // 생성될 충격파
-    public Transform handPoint;          // 내려치는 손 위치
-    public float damageRange = 5f;       // 충격파 범위
-    public float damage = 20f;           // 데미지
+    public GameObject shockwaveEffect;        
+    public GameObject damageSphereEffect;     
+    public GameObject dustEffectPrefab;       // 먼지 이펙트
+    public Transform handPoint;
 
     private BossAI ai;
-    private Transform player;
 
     void Start()
     {
         ai = GetComponent<BossAI>();
-        player = GameObject.FindGameObjectWithTag("Player").transform;
+
+        if (shockwaveEffect) shockwaveEffect.SetActive(false);
+        if (damageSphereEffect) damageSphereEffect.SetActive(false);
     }
 
-    // -------------------------
-    // 애니메이션 이벤트 1: 충격파 생성
-    // -------------------------
     public void AE_SpawnShockwave()
     {
-        if (shockwavePrefab == null || handPoint == null) return;
+        Debug.Log("▶ AE_SpawnShockwave 호출됨");
 
-        // 충격파 생성
-        GameObject shockwave = Instantiate(shockwavePrefab, handPoint.position, Quaternion.identity);
-
-        // 충격파 범위 계산 후 플레이어에게 데미지
-        float dist = Vector3.Distance(player.position, handPoint.position);
-        if (dist <= damageRange)
+        if (!handPoint)
         {
-            
+            Debug.LogError("❌ handPoint 없음!");
+            return;
         }
 
-        // 자동 삭제 (2초 후)
-        Destroy(shockwave, 2f);
+        // 1) Shockwave 이펙트 켜기
+        if (shockwaveEffect)
+        {
+            shockwaveEffect.transform.SetPositionAndRotation(handPoint.position, handPoint.rotation);
+            shockwaveEffect.SetActive(true);
+        }
+
+        // 2) Damage Sphere 켜기 & 초기화
+        if (damageSphereEffect)
+        {
+            damageSphereEffect.transform.SetPositionAndRotation(handPoint.position, handPoint.rotation);
+            damageSphereEffect.SetActive(true);
+            damageSphereEffect.transform.localScale = Vector3.zero;
+
+            ShockwaveDamageSphere dmg = damageSphereEffect.GetComponent<ShockwaveDamageSphere>();
+            if (dmg != null)
+                dmg.ResetSphere();
+        }
+
+        // 3) DustEffect 생성 및 자동 파괴
+        if (dustEffectPrefab)
+        {
+            GameObject dust = Instantiate(dustEffectPrefab, handPoint.position, handPoint.rotation);
+            dust.SetActive(true);
+            Destroy(dust, 2f); // 2초 후 자동 파괴
+            Debug.Log("✔ DustEffect 생성됨 @ handPoint");
+        }
+        else
+        {
+            Debug.LogWarning("⚠ dustEffectPrefab 연결 안됨");
+        }
     }
 
-    // -------------------------
-    // 애니메이션 이벤트 2: 스킬 종료
-    // -------------------------
     public void AE_EndShockwave()
     {
+        if (shockwaveEffect) shockwaveEffect.SetActive(false);
+        if (damageSphereEffect) damageSphereEffect.SetActive(false);
+
         ai.AE_SkillFinished();
     }
 }

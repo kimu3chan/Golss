@@ -1,3 +1,4 @@
+// ======================= BossMove.cs =======================
 using UnityEngine;
 
 public class BossMove : MonoBehaviour
@@ -7,29 +8,45 @@ public class BossMove : MonoBehaviour
 
     private Transform player;
     private Animator anim;
-    private Rigidbody rb;
 
     void Start()
     {
-        player = GameObject.FindGameObjectWithTag("Player").transform;
-        anim = GetComponent<Animator>();
-        rb = GetComponent<Rigidbody>();
+        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        if (playerObj != null)
+            player = playerObj.transform;
+        else
+            Debug.LogError("Player 태그 오브젝트를 찾을 수 없음");
 
-        // 시작할 때 플레이어 방향 바라보기
-        if (player != null)
+        anim = GetComponentInChildren<Animator>();
+        if (anim == null)
+            Debug.LogError("Boss 또는 자식에 Animator 컴포넌트가 없음");
+
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb == null)
         {
-            Vector3 dir = player.position - transform.position;
-            dir.y = 0; // 수직 회전 제거
-            if (dir != Vector3.zero)
-            {
-                transform.rotation = Quaternion.LookRotation(dir);
-            }
+            rb = gameObject.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
+        }
+
+        CapsuleCollider col = GetComponent<CapsuleCollider>();
+        if (col == null)
+        {
+            col = gameObject.AddComponent<CapsuleCollider>();
+            col.isTrigger = true;
+            col.height = 3f;
+            col.center = new Vector3(0, 1.5f, 0);
+            col.radius = 1f;
         }
     }
 
+
     void Update()
     {
-        if (!canMove || player == null)
+        if (player == null || anim == null)
+            return;
+
+        if (!canMove)
         {
             anim.SetBool("IsMoving", false);
             return;
@@ -40,26 +57,31 @@ public class BossMove : MonoBehaviour
 
         if (dir != Vector3.zero)
         {
-            Quaternion targetRot = Quaternion.LookRotation(dir);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, 8f * Time.deltaTime);
+            Quaternion rot = Quaternion.LookRotation(dir);
+            transform.rotation = Quaternion.Slerp(
+                transform.rotation,
+                rot,
+                8f * Time.deltaTime
+            );
         }
 
         anim.SetBool("IsMoving", true);
     }
 
+
     public void AE_StepLeft()
     {
-        if (!canMove) return;
+        if (!canMove || anim == null) return;
 
-        rb.MovePosition(rb.position + transform.forward * stepDistance);
+        transform.position += transform.forward * stepDistance;
         anim.SetTrigger("StepRight");
     }
+
 
     public void AE_StepRight()
     {
         if (!canMove) return;
-
-        rb.MovePosition(rb.position + transform.forward * stepDistance);
+        transform.position += transform.forward * stepDistance;
         anim.SetTrigger("StepLeft");
     }
 

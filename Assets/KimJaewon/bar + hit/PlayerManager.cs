@@ -6,6 +6,8 @@ using UnityEngine.SceneManagement;
 public class PlayerManager : MonoBehaviour
 {
     public static PlayerManager instance;
+    
+    public HitGolbalVolume hitGolbalVolume;
 
     [Header("플레이어 데이터 에셋")]
     public PlayerAmound playerData;
@@ -21,7 +23,15 @@ public class PlayerManager : MonoBehaviour
     private Coroutine ergReloadCoroutine;
 
     // 프로퍼티 로직: 값을 수정하면 UI가 자동으로 갱신됩니다.
-    public float Mana { get => currentMana; set { if (isDead) return; currentMana = Mathf.Clamp(value, 0, playerData.maxmana); if (manabar != null) manabar.DecreaseHp(currentMana, playerData.maxmana); } }
+    public float Mana
+    {
+        get => currentMana; 
+        set 
+        { 
+            if (isDead) return; currentMana = Mathf.Clamp(value, 0, playerData.maxmana);
+            if (manabar != null) manabar.DecreaseHp(currentMana, playerData.maxmana);
+        }
+    }
     public float Hp { get => currentHp; set { if (isDead) return; currentHp = Mathf.Clamp(value, 0, playerData.maxhp); if (hpbar != null) hpbar.DecreaseHp(currentHp, playerData.maxhp); if (currentHp <= 0) Die(); } }
     public float Erg { get => currentErg; set { float prev = currentErg; currentErg = Mathf.Clamp(value, 0, playerData.maxerg); if (ergbar != null) ergbar.DecreaseHp(currentErg, playerData.maxerg); if (currentErg < prev) { if (ergReloadCoroutine != null) StopCoroutine(ergReloadCoroutine); ergReloadCoroutine = StartCoroutine(ReloadErg()); } } }
 
@@ -50,12 +60,18 @@ public class PlayerManager : MonoBehaviour
         // 🔥 Z키 테스트: HP, Erg, Mana가 모두 10씩 감소합니다.
         if (Keyboard.current != null && Keyboard.current.zKey.wasPressedThisFrame && !isDead)
         {
-            Hp -= 10f;
+            TakeDamage(10f);
             Erg -= 10f;  // 추가됨
             Mana -= 10f; // 추가됨
             
             Debug.Log($"[Test] 수치 감소 - HP: {currentHp}, Erg: {currentErg}, Mana: {currentMana}");
         }
+    }
+
+    public void TakeDamage(float damage)
+    {
+        Hp -= damage;
+        hitGolbalVolume.OnHitGolbalVolume();
     }
 
     void Die()

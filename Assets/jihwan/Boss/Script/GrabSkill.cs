@@ -1,15 +1,27 @@
-using UnityEngine;
 using System.Collections;
+using UnityEngine;
 
 public class GrabSkill : MonoBehaviour
 {
+    [Header("Grab Settings")]
     public Transform grabPoint;
     public Transform throwPoint;
     public Collider grabCollider;
 
+    [Header("Damage Settings")]
+    public float grabDamage = 10f;
+    public float throwDamage = 20f;
+
+    [Header("Effect Settings")]
+    public GameObject landingDustEffect;
+
     private Transform player;
-    private Rigidbody playerRb;
+    private CharacterController playerCC;
+    private DamageReceiver damageReceiver;
+
     private bool caught = false;
+    private bool isThrown = false;
+    private bool isFalling = false;
 
     private BossAI ai;
 
@@ -17,35 +29,36 @@ public class GrabSkill : MonoBehaviour
     {
         ai = GetComponent<BossAI>();
         player = GameObject.FindGameObjectWithTag("Player").transform;
-        playerRb = player.GetComponent<Rigidbody>();
-
+        playerCC = player.GetComponent<CharacterController>();
+        damageReceiver = player.GetComponent<DamageReceiver>();
         grabCollider.enabled = false;
     }
 
     public void AE_StartGrab()
     {
         caught = false;
+        isThrown = false;
+        isFalling = false;
         grabCollider.enabled = false;
     }
 
     public void AE_EnableGrab()
     {
         grabCollider.enabled = true;
-        caught = false;
     }
 
     private void OnTriggerEnter(Collider other)
     {
         if (!grabCollider.enabled || caught) return;
+        if (!other.CompareTag("Player")) return;
 
-        if (other.CompareTag("Player"))
-        {
-            caught = true;
+        caught = true;
+        damageReceiver?.ApplyDamage(grabDamage);
 
-            playerRb.isKinematic = true;
-            player.SetParent(grabPoint);
-            player.localPosition = Vector3.zero;
-        }
+        if (playerCC != null) playerCC.enabled = false;
+
+        player.SetParent(grabPoint);
+        player.localPosition = Vector3.zero;
     }
 
     public void AE_MoveToRightHand()
@@ -56,54 +69,98 @@ public class GrabSkill : MonoBehaviour
         player.localPosition = Vector3.zero;
     }
 
-    // ----------------------------
-    // 5) 부드럽게 던지기
-    // ----------------------------
     public void AE_Throw()
     {
-        if (!caught) return;
+        if (!caught)
+        {
+            ai.AE_SkillFinished();
+            return;
+        }
 
         player.SetParent(null);
-        playerRb.isKinematic = true; // 이동 중 물리 영향 받지 않도록
 
         Vector3 forward = transform.forward;
         forward.y = 0;
         forward.Normalize();
 
-        float distance = 10f;
-        Vector3 targetPosition = transform.position + forward * distance;
-        targetPosition.y = 0;
+        Vector3 targetPos = transform.position + forward * 10f;
+        targetPos.y = player.position.y;
 
-        StartCoroutine(SmoothThrow(player, targetPosition, 0.6f));
+        StartCoroutine(SmoothThrow(player, targetPos, 0.5f));
 
-        caught = false;
         grabCollider.enabled = false;
+        isThrown = true;
+        caught = false;
+        isFalling = true;
     }
 
     IEnumerator SmoothThrow(Transform target, Vector3 targetPos, float duration)
     {
-        Vector3 startPos = target.position;
-        float elapsed = 0f;
+        Vector3 start = target.position;
+        float time = 0f;
 
-        while (elapsed < duration)
+        while (time < duration)
         {
-            elapsed += Time.deltaTime;
-            float t = elapsed / duration;
-
-            // 부드럽게 ease-out 곡선
+            time += Time.deltaTime;
+            float t = time / duration;
             t = t * t * (3f - 2f * t);
 
-            target.position = Vector3.Lerp(startPos, targetPos, t);
+            target.position = Vector3.Lerp(start, targetPos, t);
             yield return null;
         }
 
-        // 던지기 끝나면 다시 물리 적용
-        playerRb.isKinematic = false;
+        // ❌ CC를 여기서 켜면 충돌이 망가져서 삭제함
+        // CC는 바닥에 닿은 후에만 다시 활성화
+    }
+
+    void Update()
+    {
+        if (isFalling)
+        {
+            // 플레이어에게 수동 중력 적용 (CharacterController 꺼져있으니까)
+            player.position += Vector3.down * 20f * Time.deltaTime;
+
+            if (Physics.Raycast(player.position, Vector3.down, out RaycastHit hit, 1.0f))
+            {
+                if (hit.distance < 0.2f)
+                {
+                    // 착지 처리
+                    damageReceiver?.ApplyDamage(throwDamage);
+
+                    if (landingDustEffect != null)
+                    {
+                        Instantiate(landingDustEffect, hit.point, Quaternion.identity);
+                    }
+
+                    // 정확한 바닥 위치로 스냅
+                    Vector3 snap = player.position;
+                    snap.y = hit.point.y;
+                    player.position = snap;
+
+                    // 착지 후 CharacterController 활성화
+                    if (playerCC != null)
+                        playerCC.enabled = true;
+
+                    isFalling = false;
+                    isThrown = false;
+                    ai.AE_SkillFinished();
+                }
+            }
+        }
     }
 
     public void AE_EndGrab()
     {
         grabCollider.enabled = false;
-        ai.AE_SkillFinished();
+
+        if (!isThrown)
+            ai.AE_SkillFinished();
+
+        Destroy(landingDustEffect);
+    }
+
+    public bool IsCaught()
+    {
+        return caught;
     }
 }

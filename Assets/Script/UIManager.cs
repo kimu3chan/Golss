@@ -5,16 +5,15 @@ using UnityEngine.SceneManagement;
 
 public class UIManager : MonoBehaviour
 {
+    [Header("Panels")]
     public GameObject startPanel;
-
     public GameObject optionPanel_Sound;
     public GameObject optionPanel_Key;
     public GameObject optionPanel_Setting;
     public GameObject warningPanel;
-    public GameObject RecordPanel;
     public GameObject TutorialPanel;
 
-    private bool waitingForEscConfirm = false; // ESC 2단계용 플래그
+    private bool waitingForEscConfirm = false;
 
     /* ================= Start 버튼 ================= */
     public void OnClickStartButton()
@@ -24,7 +23,9 @@ public class UIManager : MonoBehaviour
             warningPanel.SetActive(true);
         }
         else
+        {
             SceneManager.LoadScene("Play");
+        }
     }
 
     /* ================= Option 열기 ================= */
@@ -52,6 +53,9 @@ public class UIManager : MonoBehaviour
         optionPanel_Setting.SetActive(true);
         optionPanel_Sound.SetActive(false);
         optionPanel_Key.SetActive(false);
+
+        // ⚡ 드롭다운 초기화 제거
+        // FPSManager/ShadowManager OnEnable에서 SettingData 값을 읽어서 표시
     }
 
     public void LeaveGame()
@@ -63,12 +67,11 @@ public class UIManager : MonoBehaviour
     /* ================= X 버튼 ================= */
     public void OnClickClosePanel(GameObject panel)
     {
-        // Key 패널 + None 상태면 경고창
         if ((panel == optionPanel_Key || panel == optionPanel_Sound || panel == optionPanel_Setting) &&
             KeyRebindUIManager.Instance.HasNoneBinding())
         {
             WarningPopupController.Instance.Show();
-            waitingForEscConfirm = true; // ESC 2단계 대기 시작
+            waitingForEscConfirm = true;
             return;
         }
 
@@ -79,45 +82,37 @@ public class UIManager : MonoBehaviour
     /* ================= ESC 처리 ================= */
     void Update()
     {
-        if (!Keyboard.current.escapeKey.wasPressedThisFrame)
-            return;
-
+        if (!Keyboard.current.escapeKey.wasPressedThisFrame) return;
         HandleEscape();
     }
 
     void HandleEscape()
     {
-        // 1️⃣ 경고창이 열려 있으면 ESC로 닫기
         if (WarningPopupController.Instance.IsOpen())
         {
             WarningPopupController.Instance.Hide();
-            waitingForEscConfirm = false; // ESC 2단계 초기화
+            waitingForEscConfirm = false;
             return;
         }
 
-        // 2️⃣ Key 패널 + None 상태 → ESC 2단계 처리
-        if ((optionPanel_Key.activeSelf || optionPanel_Setting.activeSelf || optionPanel_Sound.activeSelf) && KeyRebindUIManager.Instance.HasNoneBinding())
+        if ((optionPanel_Key.activeSelf || optionPanel_Setting.activeSelf || optionPanel_Sound.activeSelf)
+            && KeyRebindUIManager.Instance.HasNoneBinding())
         {
             if (!waitingForEscConfirm)
             {
-                WarningPopupController.Instance.Show(); // 첫 번째 ESC → 경고창
+                WarningPopupController.Instance.Show();
                 waitingForEscConfirm = true;
                 return;
             }
             else
             {
-                CloseAllOptionPanels(); // 두 번째 ESC → 패널 닫기
+                CloseAllOptionPanels();
                 waitingForEscConfirm = false;
                 return;
             }
         }
 
-        // 3️⃣ 옵션 패널이 열려 있으면 그냥 닫기
-        if (optionPanel_Sound.activeSelf ||
-            optionPanel_Key.activeSelf ||
-            optionPanel_Setting.activeSelf||
-            RecordPanel.activeSelf ||
-            TutorialPanel.activeSelf)
+        if (optionPanel_Sound.activeSelf || optionPanel_Key.activeSelf || optionPanel_Setting.activeSelf || TutorialPanel.activeSelf)
         {
             CloseAllOptionPanels();
             waitingForEscConfirm = false;
@@ -130,18 +125,12 @@ public class UIManager : MonoBehaviour
         optionPanel_Sound.SetActive(false);
         optionPanel_Key.SetActive(false);
         optionPanel_Setting.SetActive(false);
-        RecordPanel.SetActive(false);
-        startPanel.SetActive(true);
         TutorialPanel.SetActive(false);
-    }
-
-    public void OpenRecord()
-    {
-        RecordPanel.SetActive(true);
+        startPanel.SetActive(true);
     }
 
     public void OpenTutorial()
     {
-        TutorialPanel.SetActive(true);
+        SceneManager.LoadScene("Tutorial");
     }
 }

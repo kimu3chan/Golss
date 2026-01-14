@@ -23,18 +23,22 @@ public class PlayerAttack : MonoBehaviour
     private float _lastAttackTime;
     private int _effectToPlay;
     private ThirdPersonController _controller;
+    private Skill_Controller _skillController; 
 
     void Awake()
     {
         _anim = GetComponent<Animator>();
         _controller = GetComponent<ThirdPersonController>();
+        _skillController = GetComponent<Skill_Controller>(); 
         DisableAllEffects();
         if (playerWeapon == null) playerWeapon = GetComponentInChildren<Weapon>();
     }
 
     void Update()
     {
+        // 공격 중이거나 스킬 사용 중이면 입력 무시
         if (IsAttacking) return;
+        if (_skillController != null && _skillController.isSkillUsing) return;
 
         if (_controller != null)
         {

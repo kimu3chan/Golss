@@ -10,7 +10,6 @@ public class Skill_3 : Skill_Base
 
     void Awake()
     {
-        skillDamage = 40f; // ✅ 대미지 40 설정
         if (effect != null) ps = effect.GetComponent<ParticleSystem>();
         GameObject boss = GameObject.FindGameObjectWithTag("Boss");
         if (boss != null) target = boss.transform;

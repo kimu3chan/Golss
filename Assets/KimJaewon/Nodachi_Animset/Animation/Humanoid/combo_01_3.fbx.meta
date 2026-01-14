@@ -58,20 +58,6 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.83114725
-        functionName: IncreaseComboIndex
-        data: 
-        objectReferenceParameter: {instanceID: 0}
-        floatParameter: 0
-        intParameter: 0
-        messageOptions: 0
-      - time: 0.9852507
-        functionName: OnAttackEnd
-        data: 
-        objectReferenceParameter: {instanceID: 0}
-        floatParameter: 0
-        intParameter: 0
-        messageOptions: 0
       - time: 1
         functionName: EndAttack
         data: 
@@ -81,20 +67,6 @@ ModelImporter:
         messageOptions: 0
       - time: 0.3413567
         functionName: OnAttackStart
-        data: 
-        objectReferenceParameter: {instanceID: 0}
-        floatParameter: 0
-        intParameter: 0
-        messageOptions: 0
-      - time: 0.48577678
-        functionName: OnAttackEnd
-        data: 
-        objectReferenceParameter: {instanceID: 0}
-        floatParameter: 0
-        intParameter: 0
-        messageOptions: 0
-      - time: 0.34541577
-        functionName: SpawnSlashEffect
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0

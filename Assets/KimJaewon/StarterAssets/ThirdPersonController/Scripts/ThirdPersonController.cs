@@ -55,6 +55,7 @@ namespace StarterAssets
         private PlayerInput _playerInput;
         private GameObject _mainCamera;
         private PlayerAttack _playerAttack;
+        private Skill_Controller _skillController; 
 
         private float _cinemachineTargetYaw;
         private float _cinemachineTargetPitch;
@@ -74,6 +75,8 @@ namespace StarterAssets
         {
             _mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
             _playerAttack = GetComponent<PlayerAttack>();
+            // 자식 오브젝트에서 Skill_Controller를 찾음
+            _skillController = GetComponentInChildren<Skill_Controller>(); 
         }
 
         private void Start()
@@ -93,6 +96,18 @@ namespace StarterAssets
             GroundedCheck();
             HandleLockOnInput();
 
+            // 자식의 스킬 상태를 매 프레임 체크
+            if (_skillController == null) _skillController = GetComponentInChildren<Skill_Controller>();
+            bool isSkillUsing = _skillController != null && _skillController.isSkillUsing;
+            bool isAttacking = _playerAttack != null && _playerAttack.IsAttacking;
+
+            // 스킬 사용 중이거나 공격 중이면 모든 이동 차단 및 조기 종료
+            if (isSkillUsing || isAttacking || !canMove)
+            {
+                StopAllMovementValues();
+                return;
+            }
+
             if (_isRolling)
             {
                 canAct = false;
@@ -102,81 +117,30 @@ namespace StarterAssets
                 return;
             }
 
-            if (!Grounded)
-                canAct = false;
-            else if (_playerAttack == null || !_playerAttack.IsAttacking)
-                canAct = true;
-
-            if ((_playerAttack != null && _playerAttack.IsAttacking) || !canMove)
-            {
-                StopMovement();
-                ApplyGravity();
-                _input.jump = false;
-                _input.roll = false;
-                canAct = false;
-                return;
-            }
-
+            canAct = Grounded;
             JumpAndGravity();
             HandleRoll();
             Move();
         }
 
-        private void HandleLockOnInput()
+        private void StopAllMovementValues()
         {
-            if (Mouse.current.middleButton.wasPressedThisFrame)
+            _input.move = Vector2.zero;
+            _input.jump = false;
+            _input.roll = false;
+            _input.sprint = false;
+            _speed = 0f;
+            _animationBlend = 0f;
+            
+            if (_animator != null)
             {
-                if (!isLockOn)
-                {
-                    GameObject boss = GameObject.FindGameObjectWithTag("Boss");
-                    if (boss != null)
-                    {
-                        _lockOnTarget = boss.transform;
-                        isLockOn = true;
-                        Debug.Log("Lock-On On");
-                    }
-                }
-                else
-                {
-                    isLockOn = false;
-                    _lockOnTarget = null;
-                    Debug.Log("Lock-On Off");
-                }
+                _animator.SetFloat("Speed", 0f);
+                _animator.SetFloat("MotionSpeed", 0f);
             }
+
+            ApplyGravity();
+            _controller.Move(new Vector3(0, _verticalVelocity * Time.deltaTime, 0));
         }
-
-        private void CameraRotation()
-        {
-            if (isLockOn && _lockOnTarget != null)
-            {
-                Vector3 lookDir = _lockOnTarget.position - CinemachineCameraTarget.transform.position;
-                lookDir.y += 0.5f; // 보스 허리쯤을 보도록 보정
-                Quaternion targetRot = Quaternion.LookRotation(lookDir);
-                Vector3 euler = targetRot.eulerAngles;
-
-                float targetPitch = euler.x;
-                if (targetPitch > 180) targetPitch -= 360f;
-
-                _cinemachineTargetYaw = euler.y;
-                _cinemachineTargetPitch = Mathf.Clamp(targetPitch, BottomClamp, TopClamp);
-            }
-            else if (_input.look.sqrMagnitude >= 0.01f)
-            {
-                bool isMouse = _playerInput.currentControlScheme == "KeyboardMouse";
-                float sensitivity = isMouse ? MouseSensitivity : ControllerSensitivity;
-                float deltaTimeMultiplier = isMouse ? 1f : Time.deltaTime;
-
-                _cinemachineTargetYaw += _input.look.x * deltaTimeMultiplier * sensitivity;
-                _cinemachineTargetPitch += _input.look.y * deltaTimeMultiplier * sensitivity;
-            }
-
-            _cinemachineTargetYaw = ClampAngle(_cinemachineTargetYaw, float.MinValue, float.MaxValue);
-            _cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, BottomClamp, TopClamp);
-
-            CinemachineCameraTarget.transform.rotation = Quaternion.Euler(_cinemachineTargetPitch, _cinemachineTargetYaw, 0f);
-        }
-
-        private void LateUpdate() => CameraRotation();
 
         private void Move()
         {
@@ -269,16 +233,56 @@ namespace StarterAssets
         private void ApplyGravity()
         {
             _verticalVelocity += Gravity * Time.deltaTime;
-            _controller.Move(Vector3.up * _verticalVelocity * Time.deltaTime);
         }
 
-        private void StopMovement()
+        private void HandleLockOnInput()
         {
-            _speed = 0f;
-            _animationBlend = 0f;
-            _animator.SetFloat("Speed", 0f);
-            _animator.SetFloat("MotionSpeed", 0f);
+            if (Mouse.current.middleButton.wasPressedThisFrame)
+            {
+                if (!isLockOn)
+                {
+                    GameObject boss = GameObject.FindGameObjectWithTag("Boss");
+                    if (boss != null)
+                    {
+                        _lockOnTarget = boss.transform;
+                        isLockOn = true;
+                    }
+                }
+                else
+                {
+                    isLockOn = false;
+                    _lockOnTarget = null;
+                }
+            }
         }
+
+        private void CameraRotation()
+        {
+            if (isLockOn && _lockOnTarget != null)
+            {
+                Vector3 lookDir = _lockOnTarget.position - CinemachineCameraTarget.transform.position;
+                lookDir.y += 0.5f; 
+                Quaternion targetRot = Quaternion.LookRotation(lookDir);
+                Vector3 euler = targetRot.eulerAngles;
+                float targetPitch = euler.x;
+                if (targetPitch > 180) targetPitch -= 360f;
+                _cinemachineTargetYaw = euler.y;
+                _cinemachineTargetPitch = Mathf.Clamp(targetPitch, BottomClamp, TopClamp);
+            }
+            else if (_input.look.sqrMagnitude >= 0.01f)
+            {
+                bool isMouse = _playerInput.currentControlScheme == "KeyboardMouse";
+                float sensitivity = isMouse ? MouseSensitivity : ControllerSensitivity;
+                float deltaTimeMultiplier = isMouse ? 1f : Time.deltaTime;
+                _cinemachineTargetYaw += _input.look.x * deltaTimeMultiplier * sensitivity;
+                _cinemachineTargetPitch += _input.look.y * deltaTimeMultiplier * sensitivity;
+            }
+            _cinemachineTargetYaw = ClampAngle(_cinemachineTargetYaw, float.MinValue, float.MaxValue);
+            _cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, BottomClamp, TopClamp);
+            CinemachineCameraTarget.transform.rotation = Quaternion.Euler(_cinemachineTargetPitch, _cinemachineTargetYaw, 0f);
+        }
+
+        private void LateUpdate() => CameraRotation();
 
         private static float ClampAngle(float angle, float min, float max)
         {

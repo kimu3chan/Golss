@@ -1,3 +1,4 @@
+// ======================= BossAI.cs =======================
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -24,7 +25,7 @@ public class BossAI : MonoBehaviour
     public float maxHp = 100f;
     public float curHp = 100f;
 
-    public float maxStunGauge = 34f;  // ✔ 최대 스턴 게이지 수정
+    public float maxStunGauge = 34f;
     public float curStunGauge = 0f;
     public float stunDuration = 3f;
 
@@ -32,7 +33,9 @@ public class BossAI : MonoBehaviour
     private bool isStunned = false;
     private bool isDead = false;
 
-    private Animator anim;
+    public bool canUseSkill = true;
+
+    public Animator anim;
     private BossMove move;
 
     void Start()
@@ -40,6 +43,7 @@ public class BossAI : MonoBehaviour
         if (player == null)
             player = GameObject.FindGameObjectWithTag("Player").transform;
 
+        curHp =  maxHp;
         anim = GetComponent<Animator>();
         move = GetComponent<BossMove>();
     }
@@ -62,6 +66,7 @@ public class BossAI : MonoBehaviour
 
         float dist = Vector3.Distance(transform.position, player.position);
 
+        // 보스 이동은 BossMove에서만
         if (isUsingSkill)
         {
             move.StopMoving();
@@ -70,10 +75,7 @@ public class BossAI : MonoBehaviour
 
         move.StartMoving();
 
-        // -------------------------
-        // 우선순위 : Grab > Shockwave > Rock
-        // -------------------------
-
+        // 스킬 우선순위
         if (grabTimer <= 0f && dist <= grabRange)
         {
             UseGrab();
@@ -93,9 +95,6 @@ public class BossAI : MonoBehaviour
         }
     }
 
-    // -------------------------
-    // 스킬 함수들
-    // -------------------------
     void UseGrab()
     {
         isUsingSkill = true;
@@ -123,7 +122,6 @@ public class BossAI : MonoBehaviour
     public void AE_SkillFinished()
     {
         isUsingSkill = false;
-
         anim.SetBool("GrabSkill", false);
         anim.SetBool("RockSkill", false);
         anim.SetBool("ShockWaveSkill", false);
@@ -131,49 +129,31 @@ public class BossAI : MonoBehaviour
         move.StartMoving();
     }
 
-    // -------------------------
-    // 체력 / 스턴 시스템
-    // -------------------------
+    // ===== Damage / Stun =====
     public void TakeDamage(float dmg)
     {
         if (isDead || isStunned) return;
-
         curHp -= dmg;
-
-        if (curHp <= 0)
-        {
-            Die();
-        }
+        if (curHp <= 0) Die();
     }
 
     public void TakeStun(float amount)
     {
         if (isDead || isStunned) return;
-
         curStunGauge += amount;
-
-        // ✔ 스턴 조건: 스턴 게이지가 정확히 최대치와 같을 때만
-        if (curStunGauge == maxStunGauge)
-        {
-            StartStun();
-        }
+        if (curStunGauge == maxStunGauge) StartStun();
     }
 
     void StartStun()
     {
         isStunned = true;
         isUsingSkill = false;
-
         anim.SetBool("GrabSkill", false);
         anim.SetBool("RockSkill", false);
         anim.SetBool("ShockWaveSkill", false);
-
         move.StopMoving();
-
         anim.SetTrigger("Stun");
-
         curStunGauge = maxStunGauge;
-
         Invoke("StartAwake", stunDuration);
     }
 
@@ -182,23 +162,18 @@ public class BossAI : MonoBehaviour
         anim.SetTrigger("StunEnd");
     }
 
-    // ✔ 애니메이션 이벤트에서 스턴 종료
     public void AE_StunEnd()
     {
         isStunned = false;
-        curStunGauge = 0f;   // 스턴 게이지 초기화
+        curStunGauge = 0f;
         move.StartMoving();
     }
 
-    // -------------------------
-    // Death
-    // -------------------------
     void Die()
     {
         isDead = true;
         isUsingSkill = false;
         isStunned = false;
-
         move.StopMoving();
         anim.SetTrigger("Death");
     }
