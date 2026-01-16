@@ -4221,16 +4221,16 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 381863988}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.6725402, y: 0.6725402, z: 0.6725402}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1432006158}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -338.3, y: -230}
+  m_AnchoredPosition: {x: -541.88184, y: -331.5125}
   m_SizeDelta: {x: 379.3, y: 107.9}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &381863990
@@ -14550,6 +14550,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6461fc9034d74fdbac00d779134e902, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FPSManager
+  shadowIndex: 0
 --- !u!1 &1307088269
 GameObject:
   m_ObjectHideFlags: 0
@@ -15925,7 +15926,7 @@ RectTransform:
   m_GameObject: {fileID: 1432006157}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.4869, y: 1.4869, z: 1.4869}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 381863989}
@@ -17844,6 +17845,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b47225868d564a0a987b338531decdb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShadowManager
+  shadowIndex: 0
 --- !u!1 &1559212211
 GameObject:
   m_ObjectHideFlags: 0
@@ -17868,9 +17870,9 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1559212211}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.6725402, y: 0.6725402, z: 0.6725402}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1924431653}
@@ -17885,7 +17887,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -418.2, y: 0}
+  m_AnchoredPosition: {x: -595.6177, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1559212213
@@ -22807,8 +22809,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ee2dcb9fd95d4f0da7d1fb4fbc6de53, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SettingData
-  shadowIndex: 3
   fpsIndex: 0
+  shadowIndex: 3
 --- !u!1 &2008013951
 GameObject:
   m_ObjectHideFlags: 0

@@ -13,13 +13,10 @@ public class TutorialUIManager : MonoBehaviour
     public GameObject LeavePausePanel;
     public GameObject HomePausePanel;
 
-    private bool isPaused;
+    [HideInInspector] public bool isPaused;
     private bool waitingForEscConfirm = false;
 
-    void Start()
-    {
-        ResumeGameState(); // 튜토리얼 시작 시 게임 상태
-    }
+    void Start() => SetPauseState(false);
 
     void Update()
     {
@@ -49,9 +46,7 @@ public class TutorialUIManager : MonoBehaviour
             {
                 CloseAllOptionPanels();
                 waitingForEscConfirm = false;
-                pausePanel.SetActive(true);
-                isPaused = true;
-                PauseGameState();
+                SetPauseState(true);
                 return;
             }
         }
@@ -60,16 +55,11 @@ public class TutorialUIManager : MonoBehaviour
         {
             CloseAllOptionPanels();
             waitingForEscConfirm = false;
-            pausePanel.SetActive(true);
-            isPaused = true;
-            PauseGameState();
+            SetPauseState(true);
             return;
         }
 
-        isPaused = !isPaused;
-        pausePanel.SetActive(isPaused);
-        if (isPaused) PauseGameState();
-        else ResumeGameState();
+        SetPauseState(!isPaused);
     }
 
     void CloseAllOptionPanels()
@@ -79,45 +69,24 @@ public class TutorialUIManager : MonoBehaviour
         optionPanel_Setting.SetActive(false);
     }
 
-    /* ================= 게임 상태 제어 ================= */
-    void PauseGameState()
+    void SetPauseState(bool pause)
     {
-        Time.timeScale = 0f;
-        UnlockCursor();
+        isPaused = pause;
+        pausePanel.SetActive(pause);
+        Time.timeScale = pause ? 0f : 1f;
+
+        Cursor.visible = pause;
+        Cursor.lockState = pause ? CursorLockMode.None : CursorLockMode.Locked;
     }
 
-    void ResumeGameState()
-    {
-        Time.timeScale = 1f;
-        LockCursor();
-    }
-
-    void LockCursor()
-    {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-    }
-
-    void UnlockCursor()
-    {
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-    }
-
-    /* ================= 옵션 패널 열기 ================= */
-    public void OpenOption()
-    {
-        OpenSoundPanel();
-        pausePanel.SetActive(false);
-        PauseGameState();
-    }
-
+    public void OpenOption() => OpenSoundPanel();
     public void OpenSoundPanel()
     {
         optionPanel_Sound.SetActive(true);
         optionPanel_Key.SetActive(false);
         optionPanel_Setting.SetActive(false);
-        PauseGameState();
+        pausePanel.SetActive(false);
+        SetPauseState(true);
     }
 
     public void OpenKeyPanel()
@@ -125,7 +94,7 @@ public class TutorialUIManager : MonoBehaviour
         optionPanel_Key.SetActive(true);
         optionPanel_Sound.SetActive(false);
         optionPanel_Setting.SetActive(false);
-        PauseGameState();
+        SetPauseState(true);
     }
 
     public void OpenSettingPanel()
@@ -133,59 +102,43 @@ public class TutorialUIManager : MonoBehaviour
         optionPanel_Setting.SetActive(true);
         optionPanel_Sound.SetActive(false);
         optionPanel_Key.SetActive(false);
-        PauseGameState();
-        // ⚡ 드롭다운 초기화 제거
-        // FPSManager/ShadowManager OnEnable에서 SettingData 값 읽음
+        SetPauseState(true);
+        // ⚡ FPS/Shadow OnEnable에서 SettingData 값 초기화
     }
 
-    /* ================= Home / Exit / Replay ================= */
     public void GoHome()
     {
-        Time.timeScale = 1f;
-        Cursor.lockState = CursorLockMode.None;
+        // 씬 전환 전에 커서 보이게 설정
         Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+        Time.timeScale = 1f;
         SceneManager.LoadScene("Main");
     }
 
-    public void ExitGame()
-    {
-        LeavePausePanel.SetActive(true);
-    }
-
+    public void ExitGame() => LeavePausePanel.SetActive(true);
     public void ExitYes()
     {
-        Time.timeScale = 1f;
+        SetPauseState(false);
+
+#if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
-        Application.Quit();
+#else
+    Application.Quit();
+#endif
     }
 
-    public void ExitNo()
-    {
-        LeavePausePanel.SetActive(false);
-    }
+    public void ExitNo() => LeavePausePanel.SetActive(false);
 
-    public void HomeGame()
-    {
-        HomePausePanel.SetActive(true);
-    }
-
+    public void HomeGame() => HomePausePanel.SetActive(true);
     public void HomeYes()
     {
-        Time.timeScale = 1f;
-        Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+        Time.timeScale = 1f;
         SceneManager.LoadScene("Main");
     }
+    public void HomeNo() => HomePausePanel.SetActive(false);
 
-    public void HomeNo()
-    {
-        HomePausePanel.SetActive(false);
-    }
-
-    public void ReplayGame()
-    {
-        Time.timeScale = 1f;
-        isPaused = false;
-        pausePanel.SetActive(false);
-    }
+    public void ReplayGame() => SetPauseState(false);
+    
 }

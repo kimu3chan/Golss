@@ -4,15 +4,15 @@ public class SettingData : MonoBehaviour
 {
     public static SettingData Instance;
 
-    public int shadowIndex = 0; // Shadow Dropdown index
-    public int fpsIndex = 0;    // FPS Dropdown index
+    public int fpsIndex = 0;
+    public int shadowIndex = 0;
 
-    void Awake()
+    private void Awake()
     {
         if (Instance == null)
         {
             Instance = this;
-            DontDestroyOnLoad(gameObject);
+            DontDestroyOnLoad(gameObject); // 씬 전환 시 유지
         }
         else
         {

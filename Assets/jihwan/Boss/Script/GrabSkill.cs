@@ -31,6 +31,7 @@ public class GrabSkill : MonoBehaviour
         player = GameObject.FindGameObjectWithTag("Player").transform;
         playerCC = player.GetComponent<CharacterController>();
         damageReceiver = player.GetComponent<DamageReceiver>();
+
         grabCollider.enabled = false;
     }
 
@@ -45,6 +46,13 @@ public class GrabSkill : MonoBehaviour
     public void AE_EnableGrab()
     {
         grabCollider.enabled = true;
+        StartCoroutine(DisableColliderSafety());
+    }
+
+    IEnumerator DisableColliderSafety()
+    {
+        yield return new WaitForSeconds(0.2f);
+        grabCollider.enabled = false;
     }
 
     private void OnTriggerEnter(Collider other)
@@ -53,6 +61,7 @@ public class GrabSkill : MonoBehaviour
         if (!other.CompareTag("Player")) return;
 
         caught = true;
+
         damageReceiver?.ApplyDamage(grabDamage);
 
         if (playerCC != null) playerCC.enabled = false;
@@ -69,6 +78,9 @@ public class GrabSkill : MonoBehaviour
         player.localPosition = Vector3.zero;
     }
 
+    // ========================================
+    // 던지는 함수 (CharacterController.Move 사용)
+    // ========================================
     public void AE_Throw()
     {
         if (!caught)
@@ -84,68 +96,78 @@ public class GrabSkill : MonoBehaviour
         forward.Normalize();
 
         Vector3 targetPos = transform.position + forward * 10f;
-        targetPos.y = player.position.y;
 
-        StartCoroutine(SmoothThrow(player, targetPos, 0.5f));
+        StartCoroutine(ThrowMove(targetPos));
 
-        grabCollider.enabled = false;
-        isThrown = true;
         caught = false;
+        isThrown = true;
         isFalling = true;
     }
 
-    IEnumerator SmoothThrow(Transform target, Vector3 targetPos, float duration)
+    // 던지는 동안 CC.Move 사용 (절대 뚫리지 않음)
+    IEnumerator ThrowMove(Vector3 targetPos)
     {
-        Vector3 start = target.position;
-        float time = 0f;
+        float duration = 0.5f;
+        float timer = 0f;
 
-        while (time < duration)
+        if (playerCC != null)
+            playerCC.enabled = true;
+
+        Vector3 start = player.position;
+
+        while (timer < duration)
         {
-            time += Time.deltaTime;
-            float t = time / duration;
-            t = t * t * (3f - 2f * t);
+            timer += Time.deltaTime;
 
-            target.position = Vector3.Lerp(start, targetPos, t);
+            // 진행 방향
+            Vector3 dir = (targetPos - player.position).normalized;
+
+            // 직선 이동
+            playerCC.Move(dir * (20f * Time.deltaTime)); // 속도 조절
+
+            // 수동 중력
+            playerCC.Move(Vector3.down * 10f * Time.deltaTime);
+
             yield return null;
         }
 
-        // ❌ CC를 여기서 켜면 충돌이 망가져서 삭제함
-        // CC는 바닥에 닿은 후에만 다시 활성화
+        // 착지 체크 및 스냅
+        StartCoroutine(LandCheck());
     }
 
-    void Update()
+    // ========================================
+    // 착지 체크: Terrain 100% 관통 방지
+    // ========================================
+    IEnumerator LandCheck()
     {
-        if (isFalling)
+        while (isFalling)
         {
-            // 플레이어에게 수동 중력 적용 (CharacterController 꺼져있으니까)
-            player.position += Vector3.down * 20f * Time.deltaTime;
-
-            if (Physics.Raycast(player.position, Vector3.down, out RaycastHit hit, 1.0f))
+            if (Physics.Raycast(player.position + Vector3.up * 1f, Vector3.down, out RaycastHit hit, 5f))
             {
-                if (hit.distance < 0.2f)
+                if (hit.distance < 1.2f)
                 {
-                    // 착지 처리
+                    // 정확한 위치로 스냅
+                    Vector3 snap = hit.point;
+                    snap.y += 0.1f;
+                    player.position = snap;
+
                     damageReceiver?.ApplyDamage(throwDamage);
 
                     if (landingDustEffect != null)
                     {
-                        Instantiate(landingDustEffect, hit.point, Quaternion.identity);
+                        GameObject dust = Instantiate(landingDustEffect, hit.point, Quaternion.identity);
+                        Destroy(dust, 2f);
                     }
-
-                    // 정확한 바닥 위치로 스냅
-                    Vector3 snap = player.position;
-                    snap.y = hit.point.y;
-                    player.position = snap;
-
-                    // 착지 후 CharacterController 활성화
-                    if (playerCC != null)
-                        playerCC.enabled = true;
 
                     isFalling = false;
                     isThrown = false;
+
                     ai.AE_SkillFinished();
+                    yield break;
                 }
             }
+
+            yield return null;
         }
     }
 
@@ -155,8 +177,6 @@ public class GrabSkill : MonoBehaviour
 
         if (!isThrown)
             ai.AE_SkillFinished();
-
-        Destroy(landingDustEffect);
     }
 
     public bool IsCaught()

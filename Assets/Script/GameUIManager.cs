@@ -129,9 +129,14 @@ public class GameUIManager : MonoBehaviour
     public void ExitYes()
     {
         ResumeTime();
+
+#if UNITY_EDITOR
         EditorApplication.isPlaying = false;
-        Application.Quit();
+#else
+    Application.Quit();
+#endif
     }
+
 
     public void ExitNo()
     {

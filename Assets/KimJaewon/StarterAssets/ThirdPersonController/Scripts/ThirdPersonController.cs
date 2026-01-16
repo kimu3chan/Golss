@@ -17,6 +17,8 @@ namespace StarterAssets
         [Header("락온 설정")]
         public bool isLockOn = false;
         private Transform _lockOnTarget;
+        [Tooltip("락온 시 타겟을 바라보는 높이 오프셋")]
+        public float lockOnHeightOffset = 1.5f;
 
         [Header("점프 및 중력")]
         public float JumpHeight = 1.2f;
@@ -261,7 +263,7 @@ namespace StarterAssets
             if (isLockOn && _lockOnTarget != null)
             {
                 Vector3 lookDir = _lockOnTarget.position - CinemachineCameraTarget.transform.position;
-                lookDir.y += 0.5f; 
+                lookDir.y += lockOnHeightOffset; 
                 Quaternion targetRot = Quaternion.LookRotation(lookDir);
                 Vector3 euler = targetRot.eulerAngles;
                 float targetPitch = euler.x;

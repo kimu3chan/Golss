@@ -4,45 +4,51 @@ public class RockSkill : MonoBehaviour
 {
     public GameObject rockPrefab;
     public Transform throwHand;
-    private Transform player;
+    public Transform targetPoint; // 🔥 추가: 날아갈 위치를 직접 지정
+
+    [Tooltip("목표 위치에 도착하는 데 걸리는 시간(초)")]
+    public float travelTime = 0.7f;
 
     void Start()
     {
-        Debug.Log("[DEBUG] RockSkill.Start()");
-        player = GameObject.FindGameObjectWithTag("Player").transform;
+        if (targetPoint == null)
+        {
+            Debug.LogWarning("RockSkill: targetPoint가 설정되지 않았습니다!");
+        }
     }
 
     public void AE_ShootRock()
     {
-        Debug.Log("[DEBUG] AE_ShootRock() 호출됨");
-
-        if (rockPrefab == null || throwHand == null)
-        {
-            Debug.LogError("[DEBUG] rockPrefab 또는 throwHand 없음!");
+        if (rockPrefab == null || throwHand == null || targetPoint == null)
             return;
-        }
 
         GameObject rock = Instantiate(rockPrefab, throwHand.position, throwHand.rotation);
 
         Rigidbody rb = rock.GetComponent<Rigidbody>();
         if (rb == null)
         {
-            Debug.LogError("[DEBUG] rockPrefab에 Rigidbody 없음!");
+            Debug.LogError("rockPrefab에 Rigidbody가 없습니다!");
             return;
         }
 
-        // 방향 계산
-        Vector3 dir = (player.position - throwHand.position).normalized;
-        dir.y = 0; // 돌이 위로 날아가는 것 방지
+        // 🎯 플레이어 대신 targetPoint로 방향 계산
+        Vector3 dir = (targetPoint.position - throwHand.position);
 
-        rb.AddForce(dir * 20f, ForceMode.Impulse);
+        float distance = dir.magnitude;
+        dir.Normalize();
 
-        Debug.Log("[DEBUG] rock 방향: " + dir);
+        // 🎯 distance / time = speed
+        float speed = distance / travelTime;
+
+        // 🎯 정해진 위치까지 직선 이동
+        rb.linearVelocity = dir * speed;
+
+        // 돌의 회전 제거
+        rb.angularVelocity = Vector3.zero;
     }
 
     public void AE_EndRock()
     {
-        Debug.Log("[DEBUG] AE_EndRock() 호출됨");
         GetComponentInParent<BossAI>().AE_SkillFinished();
     }
 }

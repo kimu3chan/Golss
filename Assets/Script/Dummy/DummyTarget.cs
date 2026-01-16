@@ -5,12 +5,14 @@ public class DummyTarget : MonoBehaviour
 {
     private Animator animator;
 
-    [Header("Hit Control")]
-    public float hitCooldown = 0.3f;
-    private bool isHit = false;
-
     [Header("Hit Effect")]
     public float hitFlashTime = 0.15f;
+    public float hitInterval = 0.8f;   // Skill 1 (DOT) 간격
+    public float invincibleTime = 0.5f; // 맞고 난 후 무적 시간
+
+    private float lastDotHitTime;
+    private bool isInvincible = false;  // 무적 상태 체크
+
     private Renderer rend;
     private Color originalColor;
     private Coroutine flashCoroutine;
@@ -19,91 +21,118 @@ public class DummyTarget : MonoBehaviour
     public float knockbackDistance = 0.8f;
     public float knockbackDuration = 0.15f;
 
-    [Header("Return")]
-    public float returnDelay = 8f;
-
     private Rigidbody rb;
-    private Vector3 startPos;
-    private Coroutine knockbackCoroutine;
-    private Coroutine returnCoroutine;
+
+    [Header("Sound")]
+    public AudioSource audioSource;       // 허수아비 오디오
+    public AudioClip normalHitSound;      // 평타 소리
+    public AudioClip skill1HitSound;      // 스킬 1 DOT 소리
+    public AudioClip skill2HitSound;      // 스킬 2 소리
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        startPos = transform.position;
         rb.constraints = RigidbodyConstraints.FreezeRotation;
 
         rend = GetComponentInChildren<Renderer>();
         originalColor = rend.material.color;
 
         animator = GetComponent<Animator>();
+
+        // AudioSource가 없으면 자동 생성
+        if (audioSource == null)
+            audioSource = gameObject.AddComponent<AudioSource>();
     }
 
-    // ================================
-    // 🔥 핵심 추가 부분 (스킬 대응)
-    // ================================
+    // =================================================
+    // 🔥 Skill 1 (DOT) 전용
+    // =================================================
+    private void OnTriggerStay(Collider other)
+    {
+        if (!other.isTrigger || isInvincible)
+            return;
+
+        if (Time.time - lastDotHitTime < hitInterval)
+            return;
+
+        lastDotHitTime = Time.time;
+        PlayHitEffect(false, Vector3.zero, skill1HitSound);
+    }
+
+    // =================================================
+    // 🔥 Skill 2 (BoxCollider / Cone / One Shot)
+    // =================================================
     private void OnTriggerEnter(Collider other)
     {
-        // Boss 본인이 Boss 태그라면 무한 충돌 방지
-        if (other.CompareTag("Boss"))
-            return;
-
-        // 이미 맞는 중이면 무시
-        if (isHit)
-            return;
-
-        // 스킬 / 공격 오브젝트는 보통 Trigger임
-        if (!other.isTrigger)
+        if (!other.isTrigger || isInvincible)
             return;
 
         Vector3 dir = transform.position - other.transform.position;
         dir.y = 0f;
 
-        if (dir.sqrMagnitude < 0.01f)
+        if (dir.sqrMagnitude < 0.001f)
             return;
 
         dir.Normalize();
-
-        ApplyHit(dir);
+        PlayHitEffect(true, dir, skill2HitSound);
     }
 
-    // ================================
-    // 기존 OnHit → 내부 공용 처리로 변경
-    // ================================
+    // =================================================
+    // 🔥 평타 (카메라 기준)
+    // =================================================
     public void OnHit()
     {
-        Transform cam = Camera.main.transform;
-        Vector3 dir = cam.forward;
+        if (isInvincible)
+            return;
+
+        Vector3 dir = Camera.main.transform.forward;
         dir.y = 0f;
         dir.Normalize();
 
-        ApplyHit(dir);
+        PlayHitEffect(true, dir, normalHitSound);
     }
 
-    // ================================
-    // 🔥 평타 / 스킬 공용 히트 처리
-    // ================================
-    private void ApplyHit(Vector3 dir)
+    // =================================================
+    // 공용 히트 처리
+    // =================================================
+    private void PlayHitEffect(bool knockback, Vector3 dir, AudioClip clip)
     {
-        if (isHit)
-            return;
+        // 무적 시작
+        StartCoroutine(StartInvincible());
 
-        isHit = true;
-        StartCoroutine(HitCooldown());
-
+        // 애니메이션
         if (animator != null)
+        {
+            animator.ResetTrigger("OnHit");
             animator.SetTrigger("OnHit");
+        }
 
+        // 빨개짐
         if (flashCoroutine != null)
             StopCoroutine(flashCoroutine);
+
         flashCoroutine = StartCoroutine(HitFlash());
 
-        if (knockbackCoroutine != null)
-            StopCoroutine(knockbackCoroutine);
-        if (returnCoroutine != null)
-            StopCoroutine(returnCoroutine);
+        // 넉백
+        if (knockback)
+            StartCoroutine(Knockback(dir));
 
-        knockbackCoroutine = StartCoroutine(Knockback(dir));
+        // 🔊 소리 재생
+        if (clip != null && audioSource != null)
+            audioSource.PlayOneShot(clip);
+
+        // 애니메이션 빨리 종료
+        StartCoroutine(StopHitAnimationEarly());
+    }
+
+    // =================================================
+    // 무적 상태 코루틴
+    // =================================================
+    private IEnumerator StartInvincible()
+    {
+        isInvincible = true;
+        yield return new WaitForSeconds(invincibleTime);
+        isInvincible = false;
     }
 
     IEnumerator Knockback(Vector3 dir)
@@ -123,8 +152,6 @@ public class DummyTarget : MonoBehaviour
 
         rb.isKinematic = false;
         rb.linearVelocity = Vector3.zero;
-
-        returnCoroutine = StartCoroutine(ReturnAfterDelay());
     }
 
     IEnumerator HitFlash()
@@ -134,16 +161,9 @@ public class DummyTarget : MonoBehaviour
         rend.material.color = originalColor;
     }
 
-    IEnumerator ReturnAfterDelay()
+    IEnumerator StopHitAnimationEarly()
     {
-        yield return new WaitForSeconds(returnDelay);
-        rb.linearVelocity = Vector3.zero;
-        transform.position = startPos;
-    }
-
-    IEnumerator HitCooldown()
-    {
-        yield return new WaitForSeconds(hitCooldown);
-        isHit = false;
+        yield return new WaitForSeconds(hitFlashTime);
+        animator.Play("Idle", 0, 0f);
     }
 }

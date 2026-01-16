@@ -38,7 +38,7 @@ ModelImporter:
       takeName: combo_01_1
       internalID: 0
       firstFrame: 0
-      lastFrame: 58
+      lastFrame: 51
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -65,7 +65,7 @@ ModelImporter:
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 1
+      - time: 0.9101449
         functionName: EndAttack
         data: 
         objectReferenceParameter: {instanceID: 0}

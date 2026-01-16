@@ -393,7 +393,6 @@ GameObject:
   - component: {fileID: 6138675877486438489}
   - component: {fileID: 89577623918176573}
   - component: {fileID: 557433916422718463}
-  - component: {fileID: 9123616244103985357}
   m_Layer: 5
   m_Name: Hpbar (2)
   m_TagString: Hp
@@ -458,19 +457,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &9123616244103985357
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2698523451908268575}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9c060fc99f5084583a9fc7980a2404d3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hpbar
-  backgroundhpbarImage: {fileID: 350438064290465816}
 --- !u!1 &2884894280782049489
 GameObject:
   m_ObjectHideFlags: 0

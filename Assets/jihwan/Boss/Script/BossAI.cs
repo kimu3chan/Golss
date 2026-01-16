@@ -25,9 +25,24 @@ public class BossAI : MonoBehaviour
     public float maxHp = 100f;
     public float curHp = 100f;
 
+    public float Hp
+    {
+        get { return curHp; }
+        set
+        {
+            curHp = Mathf.Clamp(value, 0, maxHp);
+
+            if (_bossbar != null)
+                _bossbar.DecreaseHp(curHp, maxHp);
+        }
+    }
+
+
     public float maxStunGauge = 34f;
     public float curStunGauge = 0f;
     public float stunDuration = 3f;
+    
+    private Bossbar  _bossbar;
 
     private bool isUsingSkill = false;
     private bool isStunned = false;
@@ -42,6 +57,17 @@ public class BossAI : MonoBehaviour
     {
         if (player == null)
             player = GameObject.FindGameObjectWithTag("Player").transform;
+        
+        GameObject hpObj = GameObject.FindGameObjectWithTag("BossHp");
+        if (hpObj != null)
+        {
+            _bossbar = hpObj.GetComponent<Bossbar>();
+        }
+        else
+        {
+            Debug.LogWarning("BossHp 태그 오브젝트를 찾을 수 없습니다.");
+        }
+
 
         curHp =  maxHp;
         anim = GetComponent<Animator>();
@@ -133,15 +159,19 @@ public class BossAI : MonoBehaviour
     public void TakeDamage(float dmg)
     {
         if (isDead || isStunned) return;
-        curHp -= dmg;
-        if (curHp <= 0) Die();
-    }
 
-    public void TakeStun(float amount)
-    {
-        if (isDead || isStunned) return;
-        curStunGauge += amount;
-        if (curStunGauge == maxStunGauge) StartStun();
+        Hp -= dmg;
+        if (curHp <= 0)
+        {
+            Die();
+            return;
+        }
+
+        curStunGauge += dmg;
+        if (curStunGauge >= maxStunGauge)
+        {
+            StartStun();
+        }
     }
 
     void StartStun()
@@ -176,6 +206,7 @@ public class BossAI : MonoBehaviour
         isStunned = false;
         move.StopMoving();
         anim.SetTrigger("Death");
+        anim.SetBool("Dead", true);
     }
 
     public void AE_DeathEnd()

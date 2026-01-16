@@ -38,7 +38,7 @@ ModelImporter:
       takeName: combo_01_3
       internalID: 0
       firstFrame: 0
-      lastFrame: 72
+      lastFrame: 67
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -58,15 +58,15 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 1
-        functionName: EndAttack
+      - time: 0.3413567
+        functionName: OnAttackStart
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.3413567
-        functionName: OnAttackStart
+      - time: 0.8898551
+        functionName: EndAttack
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0

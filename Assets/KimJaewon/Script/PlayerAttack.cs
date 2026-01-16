@@ -15,6 +15,10 @@ public class PlayerAttack : MonoBehaviour
     public float attackErgCost = 40f;
     public float attackCooldown = 0.05f;
 
+    [Header("사운드 설정")]
+    public AudioSource audioSource;   // 오디오 소스
+    public AudioClip[] attackSounds; // 콤보별 사운드 (배열 크기 3으로 설정)
+
     [Header("상태")]
     public bool IsAttacking; 
     public int comboIndex = 0;
@@ -29,7 +33,11 @@ public class PlayerAttack : MonoBehaviour
     {
         _anim = GetComponent<Animator>();
         _controller = GetComponent<ThirdPersonController>();
-        _skillController = GetComponent<Skill_Controller>(); 
+        _skillController = GetComponentInChildren<Skill_Controller>(); 
+        
+        // AudioSource 자동 할당
+        if (audioSource == null) audioSource = GetComponent<AudioSource>();
+        
         DisableAllEffects();
         if (playerWeapon == null) playerWeapon = GetComponentInChildren<Weapon>();
     }
@@ -70,14 +78,33 @@ public class PlayerAttack : MonoBehaviour
         comboIndex = (comboIndex + 1) % maxComboCount;
     }
 
+    // 애니메이션 이벤트에서 호출되는 시점
     public void OnAttackStart()
     {
         DisableAllEffects();
+        
+        // 1. 이펙트 활성화
         if (_effectToPlay == 0 && combo_effect_1) combo_effect_1.SetActive(true);
         else if (_effectToPlay == 1 && combo_effect_2) combo_effect_2.SetActive(true);
         else if (_effectToPlay == 2 && combo_effect_3) combo_effect_3.SetActive(true);
 
+        // 2. 사운드 재생 (핵심 추가 부분)
+        PlayAttackSound(_effectToPlay);
+
         if (playerWeapon != null) playerWeapon.EnableWeapon();
+    }
+
+    private void PlayAttackSound(int index)
+    {
+        if (audioSource != null && attackSounds != null && index < attackSounds.Length)
+        {
+            if (attackSounds[index] != null)
+            {
+                // 공격감이 살도록 피치를 살짝 랜덤하게 변조
+                audioSource.pitch = Random.Range(0.95f, 1.05f);
+                audioSource.PlayOneShot(attackSounds[index]);
+            }
+        }
     }
 
     public void EndAttack()

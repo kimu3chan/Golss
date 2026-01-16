@@ -13,6 +13,7 @@ TagManager:
   - FxTemporaire
   - CinemachineTarget
   - Enemy
+  - BossHp
   layers:
   - Default
   - TransparentFX
@@ -20,9 +21,9 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
-  - 
+  - Player
+  - Boss
+  - PlayerInvincible
   - 
   - 
   - 

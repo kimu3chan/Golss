@@ -1,31 +1,34 @@
 using UnityEngine;
-using System.Collections;
 
 public class Skill_2 : Skill_Base
 {
     public GameObject effect;
+    public AudioClip skillSound;
+
+    private AudioSource audioSource;
     private ParticleSystem ps;
-    private Transform target;
+
+    public Skill_2Damage skilldamage;
 
     void Awake()
     {
-        if (effect != null) ps = effect.GetComponent<ParticleSystem>();
-        GameObject boss = GameObject.FindGameObjectWithTag("Boss");
-        if (boss != null) target = boss.transform;
-        if (effect != null) effect.SetActive(false);
+        audioSource = GetComponent<AudioSource>();
+        if (effect != null)
+            ps = effect.GetComponent<ParticleSystem>();
+
+        skilldamage.Init(skillDamage);
     }
 
     protected override void OnSkillStart()
     {
+        if (audioSource != null && skillSound != null)
+            audioSource.PlayOneShot(skillSound);
+        
         effect.transform.position = transform.position;
         effect.transform.rotation = Quaternion.LookRotation(transform.forward);
         effect.SetActive(true);
-        if (ps != null) ps.Play(); 
 
-        if (target != null)
-        {
-            var bossScript = target.GetComponent<BossAI>();
-            ApplyDamage(bossScript, skillDamage); // ✅ 대미지 및 로그 출력
-        }
+        if (ps != null)
+            ps.Play();
     }
 }

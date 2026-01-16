@@ -15,71 +15,6 @@ public class UIManager : MonoBehaviour
 
     private bool waitingForEscConfirm = false;
 
-    /* ================= Start 버튼 ================= */
-    public void OnClickStartButton()
-    {
-        if (KeyRebindUIManager.Instance.HasNoneBinding())
-        {
-            warningPanel.SetActive(true);
-        }
-        else
-        {
-            SceneManager.LoadScene("Play");
-        }
-    }
-
-    /* ================= Option 열기 ================= */
-    public void OpenOption()
-    {
-        OpenSoundPanel();
-    }
-
-    public void OpenSoundPanel()
-    {
-        optionPanel_Sound.SetActive(true);
-        optionPanel_Key.SetActive(false);
-        optionPanel_Setting.SetActive(false);
-    }
-
-    public void OpenKeyPanel()
-    {
-        optionPanel_Key.SetActive(true);
-        optionPanel_Sound.SetActive(false);
-        optionPanel_Setting.SetActive(false);
-    }
-
-    public void OpenSettingPanel()
-    {
-        optionPanel_Setting.SetActive(true);
-        optionPanel_Sound.SetActive(false);
-        optionPanel_Key.SetActive(false);
-
-        // ⚡ 드롭다운 초기화 제거
-        // FPSManager/ShadowManager OnEnable에서 SettingData 값을 읽어서 표시
-    }
-
-    public void LeaveGame()
-    {
-        EditorApplication.isPlaying = false;
-        Application.Quit();
-    }
-
-    /* ================= X 버튼 ================= */
-    public void OnClickClosePanel(GameObject panel)
-    {
-        if ((panel == optionPanel_Key || panel == optionPanel_Sound || panel == optionPanel_Setting) &&
-            KeyRebindUIManager.Instance.HasNoneBinding())
-        {
-            WarningPopupController.Instance.Show();
-            waitingForEscConfirm = true;
-            return;
-        }
-
-        panel.SetActive(false);
-        startPanel.SetActive(true);
-    }
-
-    /* ================= ESC 처리 ================= */
     void Update()
     {
         if (!Keyboard.current.escapeKey.wasPressedThisFrame) return;
@@ -129,8 +64,61 @@ public class UIManager : MonoBehaviour
         startPanel.SetActive(true);
     }
 
-    public void OpenTutorial()
+    public void OnClickStartButton()
     {
-        SceneManager.LoadScene("Tutorial");
+        if (KeyRebindUIManager.Instance.HasNoneBinding())
+        {
+            warningPanel.SetActive(true);
+        }
+        else
+        {
+            SceneManager.LoadScene("Play");
+        }
+    }
+
+    public void OpenTutorial() => SceneManager.LoadScene("Tutorial");
+
+    public void OpenOption() => OpenSoundPanel();
+    public void OpenSoundPanel()
+    {
+        optionPanel_Sound.SetActive(true);
+        optionPanel_Key.SetActive(false);
+        optionPanel_Setting.SetActive(false);
+    }
+    public void OpenKeyPanel()
+    {
+        optionPanel_Key.SetActive(true);
+        optionPanel_Sound.SetActive(false);
+        optionPanel_Setting.SetActive(false);
+    }
+    public void OpenSettingPanel()
+    {
+        optionPanel_Setting.SetActive(true);
+        optionPanel_Sound.SetActive(false);
+        optionPanel_Key.SetActive(false);
+        // ⚡ FPS/Shadow OnEnable에서 초기화
+    }
+
+    public void LeaveGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+    Application.Quit();
+#endif
+    }
+
+
+    public void OnClickClosePanel(GameObject panel)
+    {
+        if ((panel == optionPanel_Key || panel == optionPanel_Sound || panel == optionPanel_Setting)
+            && KeyRebindUIManager.Instance.HasNoneBinding())
+        {
+            WarningPopupController.Instance.Show();
+            waitingForEscConfirm = true;
+            return;
+        }
+        panel.SetActive(false);
+        startPanel.SetActive(true);
     }
 }
